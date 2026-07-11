@@ -42,6 +42,10 @@ If this library is useful to you or your apps, consider supporting its developme
 
 ## Usage
 
+```kotlin
+import com.frosch2010.fuzzywuzzy_kotlin.FuzzySearch
+```
+
 #### Simple Ratio
 ```kotlin
 FuzzySearch.ratio("mysmilarstring","myawfullysimilarstirng")
