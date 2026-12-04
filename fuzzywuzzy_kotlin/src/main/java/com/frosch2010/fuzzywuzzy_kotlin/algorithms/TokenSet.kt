@@ -9,7 +9,7 @@ class TokenSet : RatioAlgorithm() {
         s1: String,
         s2: String,
         ratio: Ratio,
-        stringFunction: ToStringFunction<String>
+        stringFunction: ToStringFunction<String>,
     ): Int {
         var s1 = s1
         var s2 = s2

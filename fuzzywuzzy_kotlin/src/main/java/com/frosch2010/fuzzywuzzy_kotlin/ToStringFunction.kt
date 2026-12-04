@@ -20,10 +20,9 @@ interface ToStringFunction<T> {
          * used by methods that use plain strings in [FuzzySearch].
          */
         @JvmField
-        val NO_PROCESS: ToStringFunction<String> = object : ToStringFunction<String> {
-            override fun apply(item: String): String {
-                return item
+        val NO_PROCESS: ToStringFunction<String> =
+            object : ToStringFunction<String> {
+                override fun apply(item: String): String = item
             }
-        }
     }
 }

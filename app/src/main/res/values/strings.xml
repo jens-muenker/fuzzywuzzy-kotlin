@@ -1,3 +1,8 @@
 <resources>
-    <string name="app_name">sample</string>
+    <string name="app_name">FuzzyWuzzy Sample</string>
+    <string name="text_one">Text One</string>
+    <string name="text_two">Text Two</string>
+    <string name="check">Check</string>
+    <string name="missing_input">Please enter text in both fields</string>
+    <string name="ratio_result">Ratio: %1$d</string>
 </resources>

@@ -25,7 +25,7 @@ abstract class RatioAlgorithm : BasicAlgorithm {
         s1: String,
         s2: String,
         ratio: Ratio,
-        stringFunction: ToStringFunction<String>
+        stringFunction: ToStringFunction<String>,
     ): Int
 
     fun with(ratio: Ratio): RatioAlgorithm {
@@ -33,11 +33,15 @@ abstract class RatioAlgorithm : BasicAlgorithm {
         return this
     }
 
-    fun apply(s1: String, s2: String, ratio: Ratio): Int {
-        return apply(s1, s2, ratio, stringFunction)
-    }
+    fun apply(
+        s1: String,
+        s2: String,
+        ratio: Ratio,
+    ): Int = apply(s1, s2, ratio, stringFunction)
 
-    override fun apply(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return apply(s1, s2, ratio, stringFunction)
-    }
+    override fun apply(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = apply(s1, s2, ratio, stringFunction)
 }

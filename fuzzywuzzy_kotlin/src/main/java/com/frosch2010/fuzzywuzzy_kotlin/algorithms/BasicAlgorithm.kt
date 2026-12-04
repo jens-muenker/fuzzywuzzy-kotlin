@@ -4,7 +4,6 @@ import com.frosch2010.fuzzywuzzy_kotlin.Applicable
 import com.frosch2010.fuzzywuzzy_kotlin.ToStringFunction
 
 abstract class BasicAlgorithm : Applicable {
-
     var stringFunction: ToStringFunction<String>
         internal set
 
@@ -16,13 +15,16 @@ abstract class BasicAlgorithm : Applicable {
         this.stringFunction = stringFunction
     }
 
-    abstract fun apply(s1: String, s2: String, stringProcessor: ToStringFunction<String>): Int
+    abstract fun apply(
+        s1: String,
+        s2: String,
+        stringProcessor: ToStringFunction<String>,
+    ): Int
 
-    override fun apply(s1: String, s2: String): Int {
-
-        return apply(s1, s2, this.stringFunction)
-
-    }
+    override fun apply(
+        s1: String,
+        s2: String,
+    ): Int = apply(s1, s2, this.stringFunction)
 
     fun with(stringFunction: ToStringFunction<String>): BasicAlgorithm {
         this.stringFunction = stringFunction

@@ -5,7 +5,6 @@ import com.frosch2010.fuzzywuzzy_kotlin.model.BoundExtractedResult
 import com.frosch2010.fuzzywuzzy_kotlin.model.ExtractedResult
 import java.util.Collections
 
-
 class Extractor {
     var cutoff: Int
 
@@ -32,8 +31,9 @@ class Extractor {
      * @return The list of results
      */
     fun extractWithoutOrder(
-        query: String, choices: Collection<String>,
-        func: Applicable
+        query: String,
+        choices: Collection<String>,
+        func: Applicable,
     ): List<ExtractedResult> {
         val yields: MutableList<ExtractedResult> = ArrayList()
         for ((index, s) in choices.withIndex()) {
@@ -56,8 +56,10 @@ class Extractor {
      * @return The list of results
      */
     fun <T> extractWithoutOrder(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): List<BoundExtractedResult<T>> {
         val yields: MutableList<BoundExtractedResult<T>> = ArrayList()
         for ((index, t) in choices.withIndex()) {
@@ -81,7 +83,7 @@ class Extractor {
     fun extractOne(
         query: String,
         choices: Collection<String>,
-        func: Applicable
+        func: Applicable,
     ): ExtractedResult {
         val extracted = extractWithoutOrder(query, choices, func)
         return extracted.max()
@@ -97,13 +99,18 @@ class Extractor {
      * @return An object containing the best match and it's score
      */
     fun <T : Any> extractOne(
-        query: String, choices: Collection<T>, toStringFunction: ToStringFunction<T>,
-        func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): BoundExtractedResult<T> {
-        val extracted = extractWithoutOrder(
-            query, choices, toStringFunction,
-            func
-        )
+        val extracted =
+            extractWithoutOrder(
+                query,
+                choices,
+                toStringFunction,
+                func,
+            )
         return Collections.max(extracted)
     }
 
@@ -119,7 +126,7 @@ class Extractor {
     fun extractTop(
         query: String,
         choices: Collection<String>,
-        func: Applicable
+        func: Applicable,
     ): List<ExtractedResult> {
         val best = extractWithoutOrder(query, choices, func)
         Collections.sort(best, Collections.reverseOrder())
@@ -137,8 +144,10 @@ class Extractor {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): List<BoundExtractedResult<T>> {
         val best = extractWithoutOrder(query, choices, toStringFunction, func)
         Collections.sort(best, Collections.reverseOrder())
@@ -159,7 +168,7 @@ class Extractor {
         query: String,
         choices: Collection<String>,
         func: Applicable,
-        limit: Int
+        limit: Int,
     ): List<ExtractedResult> {
         val best = extractWithoutOrder(query, choices, func)
         val results = Utils.findTopKHeap(best, limit)
@@ -179,8 +188,11 @@ class Extractor {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable, limit: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
+        limit: Int,
     ): List<BoundExtractedResult<T>> {
         val best = extractWithoutOrder(query, choices, toStringFunction, func)
         val results = Utils.findTopKHeap(best, limit)

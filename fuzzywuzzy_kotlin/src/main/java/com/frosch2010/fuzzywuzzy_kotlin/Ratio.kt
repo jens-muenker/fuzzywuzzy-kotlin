@@ -12,5 +12,9 @@ interface Ratio : Applicable {
      * @param sp String processor to pre-process strings before calculating the ratio
      * @return Integer representing ratio of similarity
      */
-    fun apply(s1: String, s2: String, sp: ToStringFunction<String>): Int
+    fun apply(
+        s1: String,
+        s2: String,
+        sp: ToStringFunction<String>,
+    ): Int
 }

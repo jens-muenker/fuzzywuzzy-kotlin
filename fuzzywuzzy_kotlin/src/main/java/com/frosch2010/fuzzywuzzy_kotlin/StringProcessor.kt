@@ -7,6 +7,7 @@ package com.frosch2010.fuzzywuzzy_kotlin
 @Deprecated("Use {@code ToStringFunction<String>} instead.")
 abstract class StringProcessor : ToStringFunction<String?> {
     // now abstract class because JDK1.7 does not allow default methods in interfaces
+
     /**
      * Transforms the input string
      *
@@ -15,10 +16,9 @@ abstract class StringProcessor : ToStringFunction<String?> {
      */
     @Deprecated(
         """Use {@code ToStringFunction#apply(String)} instead.
-      """
+      """,
     )
     abstract fun process(`in`: String?): String
-    override fun apply(item: String?): String {
-        return process(item)
-    }
+
+    override fun apply(item: String?): String = process(item)
 }
