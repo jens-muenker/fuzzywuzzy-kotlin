@@ -21,9 +21,10 @@ object FuzzySearch {
      * @return The simple ratio
      */
     @JvmStatic
-    fun ratio(s1: String, s2: String): Int {
-        return SimpleRatio().apply(s1, s2)
-    }
+    fun ratio(
+        s1: String,
+        s2: String,
+    ): Int = SimpleRatio().apply(s1, s2)
 
     /**
      * Calculates a Levenshtein simple ratio between the strings.
@@ -36,9 +37,11 @@ object FuzzySearch {
      * @return The simple ratio
      */
     @JvmStatic
-    fun ratio(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return SimpleRatio().apply(s1, s2, stringFunction)
-    }
+    fun ratio(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = SimpleRatio().apply(s1, s2, stringFunction)
 
     /**
      * Inconsistent substrings lead to problems in matching. This ratio
@@ -50,9 +53,10 @@ object FuzzySearch {
      * @return The partial ratio
      */
     @JvmStatic
-    fun partialRatio(s1: String, s2: String): Int {
-        return PartialRatio().apply(s1, s2)
-    }
+    fun partialRatio(
+        s1: String,
+        s2: String,
+    ): Int = PartialRatio().apply(s1, s2)
 
     /**
      * Inconsistent substrings lead to problems in matching. This ratio
@@ -66,9 +70,11 @@ object FuzzySearch {
      * @return The partial ratio
      */
     @JvmStatic
-    fun partialRatio(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return PartialRatio().apply(s1, s2, stringFunction)
-    }
+    fun partialRatio(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = PartialRatio().apply(s1, s2, stringFunction)
 
     /**
      * Find all alphanumeric tokens in the string and sort
@@ -80,9 +86,10 @@ object FuzzySearch {
      * @return The partial ratio of the strings
      */
     @JvmStatic
-    fun tokenSortPartialRatio(s1: String, s2: String): Int {
-        return TokenSort().apply(s1, s2, PartialRatio())
-    }
+    fun tokenSortPartialRatio(
+        s1: String,
+        s2: String,
+    ): Int = TokenSort().apply(s1, s2, PartialRatio())
 
     /**
      * Find all alphanumeric tokens in the string and sort
@@ -99,10 +106,8 @@ object FuzzySearch {
     fun tokenSortPartialRatio(
         s1: String,
         s2: String,
-        stringFunction: ToStringFunction<String>
-    ): Int {
-        return TokenSort().apply(s1, s2, PartialRatio(), stringFunction)
-    }
+        stringFunction: ToStringFunction<String>,
+    ): Int = TokenSort().apply(s1, s2, PartialRatio(), stringFunction)
 
     /**
      * Find all alphanumeric tokens in the string and sort
@@ -114,9 +119,10 @@ object FuzzySearch {
      * @return The full ratio of the strings
      */
     @JvmStatic
-    fun tokenSortRatio(s1: String, s2: String): Int {
-        return TokenSort().apply(s1, s2, SimpleRatio())
-    }
+    fun tokenSortRatio(
+        s1: String,
+        s2: String,
+    ): Int = TokenSort().apply(s1, s2, SimpleRatio())
 
     /**
      * Find all alphanumeric tokens in the string and sort
@@ -130,9 +136,11 @@ object FuzzySearch {
      * @return The full ratio of the strings
      */
     @JvmStatic
-    fun tokenSortRatio(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return TokenSort().apply(s1, s2, SimpleRatio(), stringFunction)
-    }
+    fun tokenSortRatio(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = TokenSort().apply(s1, s2, SimpleRatio(), stringFunction)
 
     /**
      * Splits the strings into tokens and computes intersections and remainders
@@ -145,9 +153,10 @@ object FuzzySearch {
      * @return The ratio of similarity
      */
     @JvmStatic
-    fun tokenSetRatio(s1: String, s2: String): Int {
-        return TokenSet().apply(s1, s2, SimpleRatio())
-    }
+    fun tokenSetRatio(
+        s1: String,
+        s2: String,
+    ): Int = TokenSet().apply(s1, s2, SimpleRatio())
 
     /**
      * Splits the strings into tokens and computes intersections and remainders
@@ -162,9 +171,11 @@ object FuzzySearch {
      * @return The ratio of similarity
      */
     @JvmStatic
-    fun tokenSetRatio(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return TokenSet().apply(s1, s2, SimpleRatio(), stringFunction)
-    }
+    fun tokenSetRatio(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = TokenSet().apply(s1, s2, SimpleRatio(), stringFunction)
 
     /**
      * Splits the strings into tokens and computes intersections and remainders
@@ -177,9 +188,10 @@ object FuzzySearch {
      * @return The ratio of similarity
      */
     @JvmStatic
-    fun tokenSetPartialRatio(s1: String, s2: String): Int {
-        return TokenSet().apply(s1, s2, PartialRatio())
-    }
+    fun tokenSetPartialRatio(
+        s1: String,
+        s2: String,
+    ): Int = TokenSet().apply(s1, s2, PartialRatio())
 
     /**
      * Splits the strings into tokens and computes intersections and remainders
@@ -197,10 +209,8 @@ object FuzzySearch {
     fun tokenSetPartialRatio(
         s1: String,
         s2: String,
-        stringFunction: ToStringFunction<String>
-    ): Int {
-        return TokenSet().apply(s1, s2, PartialRatio(), stringFunction)
-    }
+        stringFunction: ToStringFunction<String>,
+    ): Int = TokenSet().apply(s1, s2, PartialRatio(), stringFunction)
 
     /**
      * Calculates a weighted ratio between the different algorithms for best results
@@ -210,9 +220,10 @@ object FuzzySearch {
      * @return The ratio of similarity
      */
     @JvmStatic
-    fun weightedRatio(s1: String, s2: String): Int {
-        return WeightedRatio().apply(s1, s2)
-    }
+    fun weightedRatio(
+        s1: String,
+        s2: String,
+    ): Int = WeightedRatio().apply(s1, s2)
 
     /**
      * Calculates a weighted ratio between the different algorithms for best results
@@ -223,9 +234,11 @@ object FuzzySearch {
      * calculating the ratio
      * @return The ratio of similarity
      */
-    fun weightedRatio(s1: String, s2: String, stringFunction: ToStringFunction<String>): Int {
-        return WeightedRatio().apply(s1, s2, stringFunction)
-    }
+    fun weightedRatio(
+        s1: String,
+        s2: String,
+        stringFunction: ToStringFunction<String>,
+    ): Int = WeightedRatio().apply(s1, s2, stringFunction)
 
     /**
      * Creates a **sorted** list of [ExtractedResult]  which contain the
@@ -237,8 +250,11 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractTop(
-        query: String, choices: Collection<String>,
-        func: Applicable, limit: Int, cutoff: Int
+        query: String,
+        choices: Collection<String>,
+        func: Applicable,
+        limit: Int,
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, func, limit)
@@ -256,8 +272,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractTop(
-        query: String, choices: Collection<String>,
-        limit: Int, cutoff: Int
+        query: String,
+        choices: Collection<String>,
+        limit: Int,
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, WeightedRatio(), limit)
@@ -274,8 +292,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractTop(
-        query: String, choices: Collection<String>,
-        func: Applicable, limit: Int
+        query: String,
+        choices: Collection<String>,
+        func: Applicable,
+        limit: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, func, limit)
@@ -291,8 +311,9 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractTop(
-        query: String, choices: Collection<String>,
-        limit: Int
+        query: String,
+        choices: Collection<String>,
+        limit: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, WeightedRatio(), limit)
@@ -310,7 +331,7 @@ object FuzzySearch {
     fun extractSorted(
         query: String,
         choices: Collection<String>,
-        func: Applicable
+        func: Applicable,
     ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, func)
@@ -327,8 +348,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractSorted(
-        query: String, choices: Collection<String>, func: Applicable,
-        cutoff: Int
+        query: String,
+        choices: Collection<String>,
+        func: Applicable,
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, func)
@@ -342,7 +365,10 @@ object FuzzySearch {
      * @param choices A list of choices
      * @return A list of the results
      */
-    fun extractSorted(query: String, choices: Collection<String>): List<ExtractedResult> {
+    fun extractSorted(
+        query: String,
+        choices: Collection<String>,
+    ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, WeightedRatio())
     }
@@ -357,8 +383,9 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractSorted(
-        query: String, choices: Collection<String>,
-        cutoff: Int
+        query: String,
+        choices: Collection<String>,
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, WeightedRatio())
@@ -376,7 +403,7 @@ object FuzzySearch {
     fun extractAll(
         query: String,
         choices: Collection<String>,
-        func: Applicable
+        func: Applicable,
     ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractWithoutOrder(query, choices, func)
@@ -393,8 +420,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun extractAll(
-        query: String, choices: Collection<String>, func: Applicable,
-        cutoff: Int
+        query: String,
+        choices: Collection<String>,
+        func: Applicable,
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractWithoutOrder(query, choices, func)
@@ -408,7 +437,10 @@ object FuzzySearch {
      * @param choices A list of choices
      * @return A list of the results
      */
-    fun extractAll(query: String, choices: Collection<String>): List<ExtractedResult> {
+    fun extractAll(
+        query: String,
+        choices: Collection<String>,
+    ): List<ExtractedResult> {
         val extractor = Extractor()
         return extractor.extractWithoutOrder(query, choices, WeightedRatio())
     }
@@ -425,7 +457,7 @@ object FuzzySearch {
     fun extractAll(
         query: String,
         choices: Collection<String>,
-        cutoff: Int
+        cutoff: Int,
     ): List<ExtractedResult> {
         val extractor = Extractor(cutoff)
         return extractor.extractWithoutOrder(query, choices, WeightedRatio())
@@ -442,7 +474,7 @@ object FuzzySearch {
     fun extractOne(
         query: String,
         choices: Collection<String>,
-        func: Applicable
+        func: Applicable,
     ): ExtractedResult {
         val extractor = Extractor()
         return extractor.extractOne(query, choices, func)
@@ -455,7 +487,10 @@ object FuzzySearch {
      * @param choices A list of choices
      * @return An object containing the best match and it's score
      */
-    fun extractOne(query: String, choices: Collection<String>): ExtractedResult {
+    fun extractOne(
+        query: String,
+        choices: Collection<String>,
+    ): ExtractedResult {
         val extractor = Extractor()
         return extractor.extractOne(query, choices, WeightedRatio())
     }
@@ -471,9 +506,12 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable,
-        limit: Int, cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
+        limit: Int,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, toStringFunction, func, limit)
@@ -492,8 +530,11 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, limit: Int, cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        limit: Int,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, toStringFunction, WeightedRatio(), limit)
@@ -511,9 +552,11 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable,
-        limit: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
+        limit: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, toStringFunction, func, limit)
@@ -530,8 +573,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractTop(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, limit: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        limit: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, toStringFunction, WeightedRatio(), limit)
@@ -548,8 +593,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractSorted(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, toStringFunction, func)
@@ -567,9 +614,11 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractSorted(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable,
-        cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, toStringFunction, func)
@@ -585,8 +634,9 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractSorted(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractTop(query, choices, toStringFunction, WeightedRatio())
@@ -603,8 +653,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractSorted(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractTop(query, choices, toStringFunction, WeightedRatio())
@@ -621,8 +673,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractAll(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractWithoutOrder(query, choices, toStringFunction, func)
@@ -640,9 +694,11 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractAll(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable,
-        cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractWithoutOrder(query, choices, toStringFunction, func)
@@ -658,8 +714,9 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractAll(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor()
         return extractor.extractWithoutOrder(query, choices, toStringFunction, WeightedRatio())
@@ -676,8 +733,10 @@ object FuzzySearch {
      * @return A list of the results
      */
     fun <T> extractAll(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, cutoff: Int
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        cutoff: Int,
     ): List<BoundExtractedResult<T>> {
         val extractor = Extractor(cutoff)
         return extractor.extractWithoutOrder(query, choices, toStringFunction, WeightedRatio())
@@ -693,8 +752,10 @@ object FuzzySearch {
      * @return An object containing the best match and it's score
      */
     fun <T : Any> extractOne(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>, func: Applicable
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
+        func: Applicable,
     ): BoundExtractedResult<T> {
         val extractor = Extractor()
         return extractor.extractOne(query, choices, toStringFunction, func)
@@ -709,8 +770,9 @@ object FuzzySearch {
      * @return An object containing the best match and it's score
      */
     fun <T : Any> extractOne(
-        query: String, choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>
+        query: String,
+        choices: Collection<T>,
+        toStringFunction: ToStringFunction<T>,
     ): BoundExtractedResult<T> {
         val extractor = Extractor()
         return extractor.extractOne(query, choices, toStringFunction, WeightedRatio())

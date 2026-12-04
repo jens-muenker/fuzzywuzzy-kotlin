@@ -1,0 +1,3 @@
+# Trivy ignore list: documented exceptions with a reason.
+# Format: one CVE ID per line, with a comment naming the ticket or reason.
+# License exceptions live in trivy.yaml (license.ignored).

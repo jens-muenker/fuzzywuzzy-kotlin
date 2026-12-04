@@ -6,7 +6,6 @@ import org.junit.Test
 import org.mockito.Mockito.*
 
 class WeightedRatioTest {
-
     @Test
     fun testUsesStringProcessor() {
         val wr = WeightedRatio()

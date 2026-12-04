@@ -1,0 +1,27 @@
+# Trivy: vulnerabilities, secrets and licenses in the working tree. Gradle dependencies come from app/gradle.lockfile.
+name: Reusable Trivy FS Scan
+
+on:
+  workflow_call:
+
+env:
+  TZ: UTC
+
+jobs:
+  trivy-fs:
+    name: trivy-fs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,license
+          trivy-config: trivy.yaml
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          ignore-unfixed: true

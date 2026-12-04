@@ -7,7 +7,6 @@ import org.junit.Before
 import org.junit.Test
 
 class ExtractorTest {
-
     private lateinit var choices: List<String>
     private lateinit var extractor: Extractor
 

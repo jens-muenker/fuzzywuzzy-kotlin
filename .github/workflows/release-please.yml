@@ -1,0 +1,24 @@
+# Release Please: creates a release pull request after a push to main. Merging it creates the tag and the GitHub release,
+# JitPack builds the tag automatically (see jitpack.yml). Nothing is published manually.
+# Token: RELEASE_PLEASE_TOKEN (fine-grained PAT, Contents and Pull requests write), otherwise GITHUB_TOKEN.
+# WHY a PAT is recommended: pull requests created with GITHUB_TOKEN trigger no workflows, so the Release Gate would not run.
+name: Release Please
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || secrets.GITHUB_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json

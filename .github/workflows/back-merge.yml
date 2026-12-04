@@ -1,0 +1,64 @@
+# Back-merge main → develop as a pull request after every push to main (release or hotfix).
+# Conflicts abort the run and have to be merged by hand.
+# Token: BACK_MERGE_TOKEN (fine-grained PAT, Contents and Pull requests write), otherwise GITHUB_TOKEN.
+# WHY a PAT is recommended: pull requests created with GITHUB_TOKEN trigger no workflows, so PR Validation would not run.
+name: Back merge main to develop
+
+on:
+  push:
+    branches:
+      - main
+
+concurrency:
+  group: back-merge
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  back-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0
+          token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+      - name: Merge main into a back-merge branch
+        id: merge
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main develop
+          if git merge-base --is-ancestor origin/main origin/develop; then
+            echo "develop already contains main, no pull request needed"
+            exit 0
+          fi
+          BRANCH="chore/back-merge-${GITHUB_SHA::7}"
+          git switch -c "$BRANCH" origin/develop
+          git merge --no-ff -m "chore: back-merge main into develop (${GITHUB_SHA::7})" origin/main
+          git push origin "$BRANCH"
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+      - name: Open pull request to develop
+        if: steps.merge.outputs.branch != ''
+        uses: actions/github-script@v9
+        env:
+          BRANCH: ${{ steps.merge.outputs.branch }}
+        with:
+          github-token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          script: |
+            const { BRANCH } = process.env;
+            const { data: pr } = await github.rest.pulls.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              head: BRANCH,
+              base: 'develop',
+              title: `chore: back-merge main → develop (${context.sha.slice(0, 7)})`,
+              body: `Back-merge of \`main\` into \`develop\` after push ${context.sha.slice(0, 7)}.`,
+            });
+            core.summary.addLink(`PR #${pr.number}`, pr.html_url);
+            await core.summary.write();

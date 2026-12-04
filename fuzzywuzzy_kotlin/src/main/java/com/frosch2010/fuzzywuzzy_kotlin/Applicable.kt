@@ -11,5 +11,8 @@ interface Applicable {
      * @param s2 Input string
      * @return The score of similarity
      */
-    fun apply(s1: String, s2: String): Int
+    fun apply(
+        s1: String,
+        s2: String,
+    ): Int
 }

@@ -9,9 +9,7 @@ import org.mockito.Mockito
 import org.mockito.Mockito.mock
 import org.mockito.Mockito.`when`
 
-
 class TokenSetTest {
-
     @Test
     fun testUsesStringProcessor() {
         val ts = TokenSet()

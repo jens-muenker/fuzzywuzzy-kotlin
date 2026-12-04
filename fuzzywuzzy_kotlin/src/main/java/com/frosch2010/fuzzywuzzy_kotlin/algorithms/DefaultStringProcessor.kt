@@ -31,7 +31,10 @@ class DefaultStringProcessor : StringProcessor() {
          * @param sub The string to substitute with
          * @return The replaced string
          */
-        fun subNonAlphaNumeric(`in`: String?, sub: String?): String? {
+        fun subNonAlphaNumeric(
+            `in`: String?,
+            sub: String?,
+        ): String? {
             val m = r.matcher(`in`)
             return if (m.find()) {
                 m.replaceAll(sub)
@@ -41,16 +44,17 @@ class DefaultStringProcessor : StringProcessor() {
         }
 
         private fun compilePattern(): Pattern {
-            val p: Pattern = try {
-                Pattern.compile(pattern, Pattern.UNICODE_CHARACTER_CLASS)
-            } catch (e: IllegalArgumentException) {
-                // Even though Android supports the unicode pattern class
-                // for some reason it throws an IllegalArgumentException
-                // if we pass the flag like on standard Java runtime
-                //
-                // We catch this and recompile without the flag (unicode should still work)
-                Pattern.compile(pattern)
-            }
+            val p: Pattern =
+                try {
+                    Pattern.compile(pattern, Pattern.UNICODE_CHARACTER_CLASS)
+                } catch (e: IllegalArgumentException) {
+                    // Even though Android supports the unicode pattern class
+                    // for some reason it throws an IllegalArgumentException
+                    // if we pass the flag like on standard Java runtime
+                    //
+                    // We catch this and recompile without the flag (unicode should still work)
+                    Pattern.compile(pattern)
+                }
             return p
         }
     }

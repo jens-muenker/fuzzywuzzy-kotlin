@@ -112,6 +112,15 @@ val match: BoundExtractedResult<Foo> = FuzzySearch.extractOne("cowboys", foo) { 
 val matchFoo: Foo? = match.referent
 ```
 
+# Development
+
+* Branches: only `main` (released) and `develop` (integration). Feature branches go via pull request to `develop`.
+* Requirements: JDK 21, Android SDK (`local.properties` with `sdk.dir`).
+* Checks (also run in CI on GitHub-hosted runners, with Trivy and gitleaks): `./gradlew ktlintCheck test koverVerify`. Test coverage must stay at 80 % or higher.
+* Releases are created automatically: release-please opens a release pull request on `main`, its merge creates the tag, and JitPack builds it. Nothing is published manually.
+* Dependencies are kept up to date by Renovate (pull requests against `develop`).
+* The sample app (`:app`) is built with Jetpack Compose and Material 3.
+
 # Feedback and Contributions
 
 If you have any ideas for fuzzywuzzy-kotlin, feel free to let me know. I will try my best to keep this up to date. If you find any bugs, please add a new issue.

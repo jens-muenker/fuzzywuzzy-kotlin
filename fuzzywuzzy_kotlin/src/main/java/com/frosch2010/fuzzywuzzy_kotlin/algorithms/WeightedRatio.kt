@@ -12,7 +12,11 @@ import kotlin.math.min
 import kotlin.math.round
 
 class WeightedRatio : BasicAlgorithm() {
-    override fun apply(s1: String, s2: String, stringProcessor: ToStringFunction<String>): Int {
+    override fun apply(
+        s1: String,
+        s2: String,
+        stringProcessor: ToStringFunction<String>,
+    ): Int {
         var s1Copy = s1
         var s2Copy = s2
 
@@ -40,26 +44,20 @@ class WeightedRatio : BasicAlgorithm() {
         if (lenRatio > 8) partialScale = .6
 
         if (tryPartials) {
-
             val partial = partialRatio(s1Copy, s2Copy) * partialScale
             val partialSor = tokenSortPartialRatio(s1Copy, s2Copy) * unbaseScale * partialScale
             val partialSet = tokenSetPartialRatio(s1Copy, s2Copy) * unbaseScale * partialScale
 
             return round(max(max(max(base.toDouble(), partial), partialSor), partialSet)).toInt()
-
         } else {
-
             val tokenSort = tokenSortRatio(s1Copy, s2Copy) * unbaseScale
             val tokenSet = tokenSetRatio(s1Copy, s2Copy) * unbaseScale
 
             return round(max(max(base.toDouble(), tokenSort), tokenSet)).toInt()
-
         }
-
     }
 
     companion object {
-
         const val UNBASE_SCALE = .95
         const val PARTIAL_SCALE = .90
         const val TRY_PARTIALS = true
