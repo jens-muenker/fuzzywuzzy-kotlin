@@ -1,6 +1,23 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
-    id("com.android.application") version "8.8.0" apply false
-    id("org.jetbrains.kotlin.android") version "1.9.0" apply false
-    id("com.android.library") version "8.8.0" apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.kover)
+    alias(libs.plugins.ktlint) apply false
+}
+
+dependencies {
+    kover(project(":fuzzywuzzy_kotlin"))
+    kover(project(":app"))
+}
+
+// Combined coverage (library + app) must be at least 80 %.
+kover {
+    reports {
+        verify {
+            rule {
+                minBound(80)
+            }
+        }
+    }
 }

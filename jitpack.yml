@@ -1,0 +1,5 @@
+# JitPack builds every Git tag automatically. The version comes from the VERSION environment variable (tag name).
+jdk:
+  - openjdk21
+install:
+  - ./gradlew :fuzzywuzzy_kotlin:publishReleasePublicationToMavenLocal -x test

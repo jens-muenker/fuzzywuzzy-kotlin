@@ -3,14 +3,12 @@ package com.frosch2010.fuzzywuzzy_kotlin.ratios
 import com.frosch2010.fuzzywuzzy_kotlin.Ratio
 import com.frosch2010.fuzzywuzzy_kotlin.ToStringFunction
 import com.frosch2010.fuzzywuzzy_kotlin.diffutils.DiffUtils
-import java.util.Collections
 import kotlin.math.round
 
 /**
  * Partial ratio of similarity
  */
 class PartialRatio : Ratio {
-
     /**
      * Computes a partial ratio between the strings
      *
@@ -18,21 +16,19 @@ class PartialRatio : Ratio {
      * @param s2 Input string
      * @return The partial ratio
      */
-    override fun apply(s1: String, s2: String): Int {
-
+    override fun apply(
+        s1: String,
+        s2: String,
+    ): Int {
         val shorter: String
         val longer: String
 
         if (s1.length < s2.length) {
-
             shorter = s1
             longer = s2
-
         } else {
-
             shorter = s2
             longer = s1
-
         }
 
         val matchingBlocks = DiffUtils.getMatchingBlocks(shorter, longer)
@@ -40,7 +36,6 @@ class PartialRatio : Ratio {
         val scores = ArrayList<Double>()
 
         for (mb in matchingBlocks) {
-
             val dist = mb.dpos - mb.spos
 
             val longStart = if (dist > 0) dist else 0
@@ -57,16 +52,14 @@ class PartialRatio : Ratio {
             } else {
                 scores.add(ratio)
             }
-
         }
 
         return round(100 * scores.max()).toInt()
-
     }
 
-    override fun apply(s1: String, s2: String, sp: ToStringFunction<String>): Int {
-        return apply(sp.apply(s1), sp.apply(s2))
-    }
-
-
+    override fun apply(
+        s1: String,
+        s2: String,
+        sp: ToStringFunction<String>,
+    ): Int = apply(sp.apply(s1), sp.apply(s2))
 }

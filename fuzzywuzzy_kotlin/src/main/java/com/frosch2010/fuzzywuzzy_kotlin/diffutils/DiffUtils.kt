@@ -10,13 +10,17 @@ object DiffUtils {
        matrix to avoid filling up the heap and result in OOM */
     var MAX_MATRIX_SIZE = 100000
 
+    private fun getEditOps(
+        s1: String,
+        s2: String,
+    ): Array<EditOp> = getEditOps(s1.length, s1, s2.length, s2)
 
-    private fun getEditOps(s1: String, s2: String): Array<EditOp> {
-        return getEditOps(s1.length, s1, s2.length, s2)
-    }
-
-
-    private fun getEditOps(len1: Int, s1: String, len2: Int, s2: String): Array<EditOp> {
+    private fun getEditOps(
+        len1: Int,
+        s1: String,
+        len2: Int,
+        s2: String,
+    ): Array<EditOp> {
         var len1Copy = len1
         var len2Copy = len2
 
@@ -44,7 +48,7 @@ object DiffUtils {
 
         len2o = len1o
 
-        /* strip common suffix */
+        // strip common suffix
         while (len1Copy > 0 && len2Copy > 0 && c1[p1 + len1Copy - 1] == c2[p2 + len2Copy - 1]) {
             len1Copy--
             len2Copy--
@@ -76,7 +80,6 @@ object DiffUtils {
 
         i = 1
         while (i < len1Copy) {
-
             var ptrPrev = (i - 1) * len2Copy
             var ptrC = i * len2Copy
             val ptrEnd = ptrC + len2Copy - 1
@@ -89,7 +92,6 @@ object DiffUtils {
             ptrC++
 
             while (ptrC <= ptrEnd) {
-
                 var c3 = matrix[ptrPrev++] + if (char1 != c2[ptrChar2++]) 1 else 0
                 x++
 
@@ -104,20 +106,24 @@ object DiffUtils {
                 }
 
                 matrix[ptrC++] = x
-
             }
             i++
-
         }
-
 
         return editOpsFromCostMatrix(len1Copy, c1, p1, len1o, len2Copy, c2, p2, len2o, matrix)
     }
 
-    private fun editOpsFromCostMatrix(len1: Int, c1: String, p1: Int, o1: Int,
-                                      len2: Int, c2: String, p2: Int, o2: Int,
-                                      matrix: IntArray): Array<EditOp> {
-
+    private fun editOpsFromCostMatrix(
+        len1: Int,
+        c1: String,
+        p1: Int,
+        o1: Int,
+        len2: Int,
+        c2: String,
+        p2: Int,
+        o2: Int,
+        matrix: IntArray,
+    ): Array<EditOp> {
         var i: Int = len1 - 1
         var j: Int = len2 - 1
         var pos: Int = matrix[len1 * len2 - 1]
@@ -131,17 +137,17 @@ object DiffUtils {
         ops = arrayOfNulls(pos)
 
         while (i > 0 || j > 0) {
-
-            if (i != 0 && j != 0 && matrix[ptr] == matrix[ptr - len2 - 1]
-                && c1[p1 + i - 1] == c2[p2 + j - 1]) {
-
+            if (i != 0 &&
+                j != 0 &&
+                matrix[ptr] == matrix[ptr - len2 - 1] &&
+                c1[p1 + i - 1] == c2[p2 + j - 1]
+            ) {
                 i--
                 j--
                 ptr -= len2 + 1
                 dir = 0
 
                 continue
-
             }
 
             if (dir < 0 && j != 0 && matrix[ptr] == matrix[ptr - 1] + 1) {
@@ -163,23 +169,22 @@ object DiffUtils {
                 eop.dpos = j + o2
                 ptr -= len2
                 continue
-
             }
 
-            if (i != 0 && j != 0 && matrix[ptr] == matrix[ptr - len2 - 1]
-                && c1[p1 + i - 1] == c2[p2 + j - 1]) {
-
+            if (i != 0 &&
+                j != 0 &&
+                matrix[ptr] == matrix[ptr - len2 - 1] &&
+                c1[p1 + i - 1] == c2[p2 + j - 1]
+            ) {
                 i--
                 j--
                 ptr -= len2 + 1
                 dir = 0
 
                 continue
-
             }
 
             if (i != 0 && j != 0 && matrix[ptr] == matrix[ptr - len2 - 1] + 1) {
-
                 pos--
                 val eop: EditOp = EditOp()
                 ops[pos] = eop
@@ -216,15 +221,18 @@ object DiffUtils {
         }
 
         return ops.requireNoNulls()
-
     }
 
-    fun getMatchingBlocks(s1: String, s2: String): Array<MatchingBlock> {
-        return getMatchingBlocks(s1.length, s2.length, getEditOps(s1, s2))
-    }
+    fun getMatchingBlocks(
+        s1: String,
+        s2: String,
+    ): Array<MatchingBlock> = getMatchingBlocks(s1.length, s2.length, getEditOps(s1, s2))
 
-    fun getMatchingBlocks(len1: Int, len2: Int, ops: Array<OpCode>): Array<MatchingBlock?> {
-
+    fun getMatchingBlocks(
+        len1: Int,
+        len2: Int,
+        ops: Array<OpCode>,
+    ): Array<MatchingBlock?> {
         val n = ops.size
 
         var noOfMB = 0
@@ -233,9 +241,7 @@ object DiffUtils {
 
         i = n
         while (i-- != 0) {
-
             if (ops[o].type === EditType.KEEP) {
-
                 noOfMB++
 
                 while (i != 0 && ops[o].type === EditType.KEEP) {
@@ -243,12 +249,11 @@ object DiffUtils {
                     o++
                 }
 
-                if (i == 0)
+                if (i == 0) {
                     break
-
+                }
             }
             o++
-
         }
 
         val matchingBlocks = arrayOfNulls<MatchingBlock>(noOfMB + 1)
@@ -258,10 +263,7 @@ object DiffUtils {
 
         i = n
         while (i != 0) {
-
             if (ops[o].type === EditType.KEEP) {
-
-
                 matchingBlocks[mb]!!.spos = ops[o].sbeg
                 matchingBlocks[mb]!!.dpos = ops[o].dbeg
 
@@ -282,8 +284,6 @@ object DiffUtils {
             }
             i--
             o++
-
-
         }
 
         assert(mb == noOfMB)
@@ -296,13 +296,13 @@ object DiffUtils {
         matchingBlocks[mb] = finalBlock
 
         return matchingBlocks
-
-
     }
 
-
-    private fun getMatchingBlocks(len1: Int, len2: Int, ops: Array<EditOp>): Array<MatchingBlock> {
-
+    private fun getMatchingBlocks(
+        len1: Int,
+        len2: Int,
+        ops: Array<EditOp>,
+    ): Array<MatchingBlock> {
         val n = ops.size
 
         var numberOfMatchingBlocks = 0
@@ -319,21 +319,18 @@ object DiffUtils {
 
         i = n
         while (i != 0) {
-
-
             while (ops[o].type === EditType.KEEP && --i != 0) {
                 o++
             }
 
-            if (i == 0)
+            if (i == 0) {
                 break
+            }
 
             if (spos < ops[o].spos || dpos < ops[o].dpos) {
-
                 numberOfMatchingBlocks++
                 spos = ops[o].spos
                 dpos = ops[o].dpos
-
             }
 
             type = ops[o].type!!
@@ -344,22 +341,31 @@ object DiffUtils {
                     dpos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 EditType.DELETE -> do {
                     spos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 EditType.INSERT -> do {
                     dpos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 else -> {
                 }
@@ -377,15 +383,15 @@ object DiffUtils {
         spos = dpos
         var mbIndex = 0
 
-
         i = n
         while (i != 0) {
-
-            while (ops[o].type === EditType.KEEP && --i != 0)
+            while (ops[o].type === EditType.KEEP && --i != 0) {
                 o++
+            }
 
-            if (i == 0)
+            if (i == 0) {
                 break
+            }
 
             if (spos < ops[o].spos || dpos < ops[o].dpos) {
                 val mb = MatchingBlock()
@@ -397,7 +403,6 @@ object DiffUtils {
                 dpos = ops[o].dpos
 
                 matchingBlocks[mbIndex++] = mb
-
             }
 
             type = ops[o].type!!
@@ -408,22 +413,31 @@ object DiffUtils {
                     dpos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 EditType.DELETE -> do {
                     spos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 EditType.INSERT -> do {
                     dpos++
                     i--
                     o++
-                } while (i != 0 && ops[o].type === type &&
-                    spos == ops[o].spos && dpos == ops[o].dpos)
+                } while (i != 0 &&
+                    ops[o].type === type &&
+                    spos == ops[o].spos &&
+                    dpos == ops[o].dpos
+                    )
 
                 else -> {
                 }
@@ -450,11 +464,14 @@ object DiffUtils {
 
         matchingBlocks[mbIndex] = finalBlock
 
-
         return matchingBlocks.filterNotNull().toTypedArray()
     }
 
-    private fun editOpsToOpCodes(ops: Array<EditOp>, len1: Int, len2: Int): Array<OpCode?> {
+    private fun editOpsToOpCodes(
+        ops: Array<EditOp>,
+        len1: Int,
+        len2: Int,
+    ): Array<OpCode?> {
         val n = ops.size
         var noOfBlocks: Int
         var i: Int
@@ -571,7 +588,11 @@ object DiffUtils {
         return opCodes
     }
 
-    fun levEditDistance(s1: String, s2: String, xcost: Int): Int {
+    fun levEditDistance(
+        s1: String,
+        s2: String,
+        xcost: Int,
+    ): Int {
         var i: Int
         val half: Int
         var c1 = s1.toCharArray()
@@ -581,22 +602,26 @@ object DiffUtils {
         var len1 = s1.length
         var len2 = s2.length
 
-        /* strip common prefix */while (len1 > 0 && len2 > 0 && c1[str1] == c2[str2]) {
+        // strip common prefix
+        while (len1 > 0 && len2 > 0 && c1[str1] == c2[str2]) {
             len1--
             len2--
             str1++
             str2++
         }
 
-        /* strip common suffix */while (len1 > 0 && len2 > 0 && c1[str1 + len1 - 1] == c2[str2 + len2 - 1]) {
+        // strip common suffix
+        while (len1 > 0 && len2 > 0 && c1[str1 + len1 - 1] == c2[str2 + len2 - 1]) {
             len1--
             len2--
         }
 
-        /* catch trivial cases */if (len1 == 0) return len2
+        // catch trivial cases
+        if (len1 == 0) return len2
         if (len2 == 0) return len1
 
-        /* make the inner cycle (i.e. str2) the longer one */if (len1 > len2) {
+        // make the inner cycle (i.e. str2) the longer one
+        if (len1 > len2) {
             val nx = len1
             val temp = str1
             len1 = len2
@@ -608,7 +633,8 @@ object DiffUtils {
             c1 = t
         }
 
-        /* check len1 == 1 separately */if (len1 == 1) {
+        // check len1 == 1 separately
+        if (len1 == 1) {
             return if (xcost != 0) {
                 len2 + 1 - 2 * memchr(c2, str2, c1[str1], len2)
             } else {
@@ -626,10 +652,10 @@ object DiffUtils {
             i++
         }
 
-
         /* go through the matrix and compute the costs.  yes, this is an extremely
          * obfuscated version, but also extremely memory-conservative and relatively
-         * fast.  */if (xcost != 0) {
+         * fast.  */
+        if (xcost != 0) {
             i = 1
             while (i < len1) {
                 var p = 1
@@ -651,7 +677,6 @@ object DiffUtils {
                 i++
             }
         } else {
-
             /* in this case we don't have to scan two corner triangles (of size len1/2)
              * in the matrix because no best path can go throught them. note this
              * breaks when len1 == len2 == 2 so the memchr() special case above is
@@ -665,7 +690,8 @@ object DiffUtils {
                 var D: Int
                 var x: Int
 
-                /* skip the upper triangle */if (i >= len1 - half) {
+                // skip the upper triangle
+                if (i >= len1 - half) {
                     val offset = i - (len1 - half)
                     var c3: Int
                     c2p = str2 + offset
@@ -684,8 +710,10 @@ object DiffUtils {
                     x = i
                     D = x
                 }
-                /* skip the lower triangle */if (i <= half + 1) end = len2 + i - half - 2
-                /* main */while (p <= end) {
+                // skip the lower triangle
+                if (i <= half + 1) end = len2 + i - half - 2
+                // main
+                while (p <= end) {
                     val c3 = --D + if (ch1 != c2[c2p++]) 1 else 0
                     x++
                     if (x > c3) {
@@ -697,7 +725,8 @@ object DiffUtils {
                     row[p++] = x
                 }
 
-                /* lower triangle sentinel */if (i <= half) {
+                // lower triangle sentinel
+                if (i <= half) {
                     val c3 = --D + if (ch1 != c2[c2p]) 1 else 0
                     x++
                     if (x > c3) {
@@ -712,7 +741,12 @@ object DiffUtils {
         return i
     }
 
-    private fun memchr(haystack: CharArray, offset: Int, needle: Char, num: Int): Int {
+    private fun memchr(
+        haystack: CharArray,
+        offset: Int,
+        needle: Char,
+        num: Int,
+    ): Int {
         var num = num
         if (num != 0) {
             var p = 0
@@ -724,7 +758,10 @@ object DiffUtils {
         return 0
     }
 
-    fun getRatio(s1: String, s2: String): Double {
+    fun getRatio(
+        s1: String,
+        s2: String,
+    ): Double {
         val len1 = s1.length
         val len2 = s2.length
         val lensum = len1 + len2

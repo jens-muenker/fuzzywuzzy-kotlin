@@ -1,0 +1,65 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    ":semanticCommits",
+    ":automergePatch",
+    ":automergeMinor"
+  ],
+  "baseBranchPatterns": [
+    "develop"
+  ],
+  "platformAutomerge": false,
+  "automergeType": "pr",
+  "automergeStrategy": "auto",
+  "ignoreTests": false,
+  "minimumReleaseAge": "7 days",
+  "prConcurrentLimit": 10,
+  "prHourlyLimit": 0,
+  "labels": [
+    "dependencies"
+  ],
+  "packageRules": [
+    {
+      "matchUpdateTypes": [
+        "patch",
+        "minor"
+      ],
+      "automerge": true
+    },
+    {
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "automerge": false,
+      "labels": [
+        "dependencies",
+        "major"
+      ],
+      "reviewers": [
+        "jens-muenker"
+      ]
+    },
+    {
+      "description": "Kotlin and the Compose compiler plugin must use the same version",
+      "groupName": "kotlin",
+      "matchPackageNames": [
+        "org.jetbrains.kotlin{/,}**"
+      ]
+    },
+    {
+      "matchManagers": [
+        "gradle",
+        "gradle-wrapper",
+        "github-actions"
+      ],
+      "enabled": true
+    }
+  ],
+  "gradle": {
+    "managerFilePatterns": [
+      "/(^|/)libs\\.versions\\.toml$/",
+      "/(^|/)build\\.gradle\\.kts$/"
+    ]
+  }
+}

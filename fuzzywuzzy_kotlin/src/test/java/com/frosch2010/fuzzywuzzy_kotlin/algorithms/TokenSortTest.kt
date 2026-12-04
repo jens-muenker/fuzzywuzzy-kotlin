@@ -9,7 +9,6 @@ import org.junit.Test
 import org.mockito.Mockito.*
 
 class TokenSortTest {
-
     @Test
     fun testUsesStringProcessor() {
         val ts = TokenSort()
