@@ -4,7 +4,6 @@
     ".": {
       "release-type": "simple",
       "include-v-in-tag": false,
-      "release-as": "2.0.0",
       "changelog-path": "CHANGELOG.md",
       "extra-files": [
         "app/build.gradle.kts"
