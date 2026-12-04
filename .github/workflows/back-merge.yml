@@ -1,6 +1,6 @@
 # Back-merge main → develop as a pull request after every push to main (release or hotfix).
 # Conflicts abort the run and have to be merged by hand.
-# Token: BACK_MERGE_TOKEN (fine-grained PAT, Contents and Pull requests write), otherwise GITHUB_TOKEN.
+# Token: BACK_MERGE_TOKEN_FUZZYWUZZY_KOTLIN (fine-grained PAT, Contents and Pull requests write), otherwise GITHUB_TOKEN.
 # WHY a PAT is recommended: pull requests created with GITHUB_TOKEN trigger no workflows, so PR Validation would not run.
 name: Back merge main to develop
 
@@ -26,7 +26,7 @@ jobs:
         with:
           ref: develop
           fetch-depth: 0
-          token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.BACK_MERGE_TOKEN_FUZZYWUZZY_KOTLIN || secrets.GITHUB_TOKEN }}
       - name: Merge main into a back-merge branch
         id: merge
         run: |
@@ -49,7 +49,7 @@ jobs:
         env:
           BRANCH: ${{ steps.merge.outputs.branch }}
         with:
-          github-token: ${{ secrets.BACK_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+          github-token: ${{ secrets.BACK_MERGE_TOKEN_FUZZYWUZZY_KOTLIN || secrets.GITHUB_TOKEN }}
           script: |
             const { BRANCH } = process.env;
             const { data: pr } = await github.rest.pulls.create({
