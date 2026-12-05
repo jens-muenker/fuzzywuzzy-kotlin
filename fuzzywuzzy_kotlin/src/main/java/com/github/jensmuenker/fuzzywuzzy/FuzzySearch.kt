@@ -1,786 +1,292 @@
-/*
- * SPDX-License-Identifier: GPL-2.0-or-later
- *
- * Translated to Kotlin from JavaWuzzy and modified since 2023. Origin and authors: see NOTICE.
- */
-
+// SPDX-License-Identifier: MIT
 package com.github.jensmuenker.fuzzywuzzy
 
-import com.github.jensmuenker.fuzzywuzzy.algorithms.TokenSet
-import com.github.jensmuenker.fuzzywuzzy.algorithms.TokenSort
-import com.github.jensmuenker.fuzzywuzzy.algorithms.WeightedRatio
-import com.github.jensmuenker.fuzzywuzzy.model.BoundExtractedResult
-import com.github.jensmuenker.fuzzywuzzy.model.ExtractedResult
-import com.github.jensmuenker.fuzzywuzzy.ratios.PartialRatio
-import com.github.jensmuenker.fuzzywuzzy.ratios.SimpleRatio
+import com.github.jensmuenker.fuzzywuzzy.internal.Scores
+import kotlin.math.roundToInt
 
-/**
- * FuzzySearch facade class
- */
+/** Entry point of the library: scores two strings or searches a collection. */
 object FuzzySearch {
     /**
-     * Calculates a Levenshtein simple ratio between the strings.
-     * This is indicates a measure of similarity
+     * Compares both strings as a whole.
      *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The simple ratio
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
+    @JvmOverloads
     fun ratio(
-        s1: String,
-        s2: String,
-    ): Int = SimpleRatio().apply(s1, s2)
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.NONE,
+    ): Int = Scores.ratio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Calculates a Levenshtein simple ratio between the strings.
-     * This is indicates a measure of similarity
+     * Finds the best match of the shorter string inside the longer one.
      *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The simple ratio
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
-    fun ratio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = SimpleRatio().apply(s1, s2, stringFunction)
-
-    /**
-     * Inconsistent substrings lead to problems in matching. This ratio
-     * uses a heuristic called "best partial" for when two strings
-     * are of noticeably different lengths.
-     *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The partial ratio
-     */
-    @JvmStatic
+    @JvmOverloads
     fun partialRatio(
-        s1: String,
-        s2: String,
-    ): Int = PartialRatio().apply(s1, s2)
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.NONE,
+    ): Int = Scores.partialRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Inconsistent substrings lead to problems in matching. This ratio
-     * uses a heuristic called "best partial" for when two strings
-     * are of noticeably different lengths.
+     * Compares after sorting the words, so their order does not matter.
      *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The partial ratio
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
-    fun partialRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = PartialRatio().apply(s1, s2, stringFunction)
-
-    /**
-     * Find all alphanumeric tokens in the string and sort
-     * those tokens and then take ratio of resulting
-     * joined strings.
-     *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The partial ratio of the strings
-     */
-    @JvmStatic
-    fun tokenSortPartialRatio(
-        s1: String,
-        s2: String,
-    ): Int = TokenSort().apply(s1, s2, PartialRatio())
-
-    /**
-     * Find all alphanumeric tokens in the string and sort
-     * those tokens and then take ratio of resulting
-     * joined strings.
-     *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The partial ratio of the strings
-     */
-    @JvmStatic
-    fun tokenSortPartialRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = TokenSort().apply(s1, s2, PartialRatio(), stringFunction)
-
-    /**
-     * Find all alphanumeric tokens in the string and sort
-     * those tokens and then take ratio of resulting
-     * joined strings.
-     *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The full ratio of the strings
-     */
-    @JvmStatic
+    @JvmOverloads
     fun tokenSortRatio(
-        s1: String,
-        s2: String,
-    ): Int = TokenSort().apply(s1, s2, SimpleRatio())
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.DEFAULT,
+    ): Int = Scores.tokenSortRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Find all alphanumeric tokens in the string and sort
-     * those tokens and then take ratio of resulting
-     * joined strings.
+     * Partial comparison after sorting the words.
      *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The full ratio of the strings
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
-    fun tokenSortRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = TokenSort().apply(s1, s2, SimpleRatio(), stringFunction)
+    @JvmOverloads
+    fun tokenSortPartialRatio(
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.DEFAULT,
+    ): Int = Scores.partialTokenSortRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Splits the strings into tokens and computes intersections and remainders
-     * between the tokens of the two strings. A comparison string is then
-     * built up and is compared using the simple ratio algorithm.
-     * Useful for strings where words appear redundantly.
+     * Compares shared and unique words, so repeated or additional words weigh little.
      *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The ratio of similarity
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
+    @JvmOverloads
     fun tokenSetRatio(
-        s1: String,
-        s2: String,
-    ): Int = TokenSet().apply(s1, s2, SimpleRatio())
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.DEFAULT,
+    ): Int = Scores.tokenSetRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Splits the strings into tokens and computes intersections and remainders
-     * between the tokens of the two strings. A comparison string is then
-     * built up and is compared using the simple ratio algorithm.
-     * Useful for strings where words appear redundantly.
+     * Partial comparison of the unique words; any shared word gives 100.
      *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The ratio of similarity
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
-    fun tokenSetRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = TokenSet().apply(s1, s2, SimpleRatio(), stringFunction)
-
-    /**
-     * Splits the strings into tokens and computes intersections and remainders
-     * between the tokens of the two strings. A comparison string is then
-     * built up and is compared using the simple ratio algorithm.
-     * Useful for strings where words appear redundantly.
-     *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The ratio of similarity
-     */
-    @JvmStatic
+    @JvmOverloads
     fun tokenSetPartialRatio(
-        s1: String,
-        s2: String,
-    ): Int = TokenSet().apply(s1, s2, PartialRatio())
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.DEFAULT,
+    ): Int = Scores.partialTokenSetRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Splits the strings into tokens and computes intersections and remainders
-     * between the tokens of the two strings. A comparison string is then
-     * built up and is compared using the simple ratio algorithm.
-     * Useful for strings where words appear redundantly.
+     * Weighted combination for callers who do not know which score fits their data.
      *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The ratio of similarity
+     * @param first first string
+     * @param second second string
+     * @param processor preparation applied to both strings
+     * @return score from 0 to 100
      */
     @JvmStatic
-    fun tokenSetPartialRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = TokenSet().apply(s1, s2, PartialRatio(), stringFunction)
+    @JvmOverloads
+    fun weightedRatio(
+        first: String,
+        second: String,
+        processor: TextProcessor = TextProcessor.DEFAULT,
+    ): Int = Scores.weightedRatio(processor.process(first), processor.process(second)).roundToInt()
 
     /**
-     * Calculates a weighted ratio between the different algorithms for best results
+     * Rates every element.
      *
-     * @param s1 Input string
-     * @param s2 Input string
-     * @return The ratio of similarity
+     * @param query searched string
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return matches in the order of the collection
      */
     @JvmStatic
-    fun weightedRatio(
-        s1: String,
-        s2: String,
-    ): Int = WeightedRatio().apply(s1, s2)
-
-    /**
-     * Calculates a weighted ratio between the different algorithms for best results
-     *
-     * @param s1              Input string
-     * @param s2              Input string
-     * @param stringFunction Functor which transforms strings before
-     * calculating the ratio
-     * @return The ratio of similarity
-     */
-    fun weightedRatio(
-        s1: String,
-        s2: String,
-        stringFunction: ToStringFunction<String>,
-    ): Int = WeightedRatio().apply(s1, s2, stringFunction)
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult]  which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @return A list of the results
-     */
-    fun extractTop(
+    @JvmOverloads
+    fun extractAll(
         query: String,
         choices: Collection<String>,
-        func: Applicable,
-        limit: Int,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, func, limit)
-    }
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<String>> =
+        choices.mapIndexedNotNull { index, item ->
+            val text = item
+            val score = scorer.score(query, text)
+            if (score >= cutoff) ExtractedResult(item, text, score, index) else null
+        }
 
     /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
+     * Rates every element and orders by score.
      *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param limit   Limits the number of results and speeds up
-     * the search (k-top heap sort) is used
-     * @param cutoff  Rejects any entries with score below this
-     * @return A list of the results
+     * @param query searched string
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return matches, best first; equal scores keep their order
      */
+    @JvmStatic
+    @JvmOverloads
+    fun extractSorted(
+        query: String,
+        choices: Collection<String>,
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<String>> = extractAll(query, choices, scorer, cutoff).sortedByDescending { it.score }
+
+    /**
+     * Returns only the best matches.
+     *
+     * @param query searched string
+     * @param choices elements to search
+     * @param limit highest number of results
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return at most [limit] matches, best first
+     * @throws IllegalArgumentException if [limit] is negative
+     */
+    @JvmStatic
+    @JvmOverloads
     fun extractTop(
         query: String,
         choices: Collection<String>,
         limit: Int,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, WeightedRatio(), limit)
-    }
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<String>> = extractSorted(query, choices, scorer, cutoff).take(limit)
 
     /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
+     * Returns the single best match.
      *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @param limit   The number of results to return
-     * @return A list of the results
+     * @param query searched string
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return the first best match, or `null` if nothing reaches [cutoff]
      */
-    fun extractTop(
-        query: String,
-        choices: Collection<String>,
-        func: Applicable,
-        limit: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, func, limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param limit   The number of results to return
-     * @return A list of the results
-     */
-    fun extractTop(
-        query: String,
-        choices: Collection<String>,
-        limit: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, WeightedRatio(), limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @return A list of the results
-     */
-    fun extractSorted(
-        query: String,
-        choices: Collection<String>,
-        func: Applicable,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, func)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun extractSorted(
-        query: String,
-        choices: Collection<String>,
-        func: Applicable,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, func)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @return A list of the results
-     */
-    fun extractSorted(
-        query: String,
-        choices: Collection<String>,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, WeightedRatio())
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun extractSorted(
-        query: String,
-        choices: Collection<String>,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, WeightedRatio())
-    }
-
-    /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @return A list of the results
-     */
-    fun extractAll(
-        query: String,
-        choices: Collection<String>,
-        func: Applicable,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractWithoutOrder(query, choices, func)
-    }
-
-    /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param func    The scoring function
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun extractAll(
-        query: String,
-        choices: Collection<String>,
-        func: Applicable,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractWithoutOrder(query, choices, func)
-    }
-
-    /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @return A list of the results
-     */
-    fun extractAll(
-        query: String,
-        choices: Collection<String>,
-    ): List<ExtractedResult> {
-        val extractor = Extractor()
-        return extractor.extractWithoutOrder(query, choices, WeightedRatio())
-    }
-
-    /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun extractAll(
-        query: String,
-        choices: Collection<String>,
-        cutoff: Int,
-    ): List<ExtractedResult> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractWithoutOrder(query, choices, WeightedRatio())
-    }
-
-    /**
-     * Find the single best match above a score in a list of choices.
-     *
-     * @param query   A string to match against
-     * @param choices A list of choices
-     * @param func    Scoring function
-     * @return An object containing the best match and it's score
-     */
+    @JvmStatic
+    @JvmOverloads
     fun extractOne(
         query: String,
         choices: Collection<String>,
-        func: Applicable,
-    ): ExtractedResult {
-        val extractor = Extractor()
-        return extractor.extractOne(query, choices, func)
-    }
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): ExtractedResult<String>? = extractAll(query, choices, scorer, cutoff).maxByOrNull { it.score }
 
     /**
-     * Find the single best match above a score in a list of choices.
+     * Rates every element.
      *
-     * @param query   A string to match against
-     * @param choices A list of choices
-     * @return An object containing the best match and it's score
+     * @param T type of the searched elements
+     * @param query searched string
+     * @param choices elements to search
+     * @param toText returns the string to compare for an element
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return matches in the order of the collection
      */
-    fun extractOne(
-        query: String,
-        choices: Collection<String>,
-    ): ExtractedResult {
-        val extractor = Extractor()
-        return extractor.extractOne(query, choices, WeightedRatio())
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult]  which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @return A list of the results
-     */
-    fun <T> extractTop(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-        limit: Int,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, toStringFunction, func, limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param limit   Limits the number of results and speeds up
-     * the search (k-top heap sort) is used
-     * @param cutoff  Rejects any entries with score below this
-     * @return A list of the results
-     */
-    fun <T> extractTop(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        limit: Int,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, toStringFunction, WeightedRatio(), limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @param limit   The number of results to return
-     * @return A list of the results
-     */
-    fun <T> extractTop(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-        limit: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, toStringFunction, func, limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain the
-     * top @param limit most similar choices
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param limit   The number of results to return
-     * @return A list of the results
-     */
-    fun <T> extractTop(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        limit: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, toStringFunction, WeightedRatio(), limit)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @return A list of the results
-     */
-    fun <T> extractSorted(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, toStringFunction, func)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun <T> extractSorted(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, toStringFunction, func)
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @return A list of the results
-     */
-    fun <T> extractSorted(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractTop(query, choices, toStringFunction, WeightedRatio())
-    }
-
-    /**
-     * Creates a **sorted** list of [ExtractedResult] which contain all the choices
-     * with their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
-     */
-    fun <T> extractSorted(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractTop(query, choices, toStringFunction, WeightedRatio())
-    }
-
-    /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
-     *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @return A list of the results
-     */
+    @JvmStatic
+    @JvmOverloads
     fun <T> extractAll(
         query: String,
         choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractWithoutOrder(query, choices, toStringFunction, func)
-    }
+        toText: (T) -> String,
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<T>> =
+        choices.mapIndexedNotNull { index, item ->
+            val text = toText(item)
+            val score = scorer.score(query, text)
+            if (score >= cutoff) ExtractedResult(item, text, score, index) else null
+        }
 
     /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
+     * Rates every element and orders by score.
      *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    The scoring function
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
+     * @param T type of the searched elements
+     * @param query searched string
+     * @param choices elements to search
+     * @param toText returns the string to compare for an element
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return matches, best first; equal scores keep their order
      */
-    fun <T> extractAll(
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extractSorted(
         query: String,
         choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractWithoutOrder(query, choices, toStringFunction, func)
-    }
+        toText: (T) -> String,
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<T>> = extractAll(query, choices, toText, scorer, cutoff).sortedByDescending { it.score }
 
     /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
+     * Returns only the best matches.
      *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @return A list of the results
+     * @param T type of the searched elements
+     * @param query searched string
+     * @param choices elements to search
+     * @param limit highest number of results
+     * @param toText returns the string to compare for an element
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return at most [limit] matches, best first
+     * @throws IllegalArgumentException if [limit] is negative
      */
-    fun <T> extractAll(
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extractTop(
         query: String,
         choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor()
-        return extractor.extractWithoutOrder(query, choices, toStringFunction, WeightedRatio())
-    }
+        limit: Int,
+        toText: (T) -> String,
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): List<ExtractedResult<T>> = extractSorted(query, choices, toText, scorer, cutoff).take(limit)
 
     /**
-     * Creates a list of [ExtractedResult] which contain all the choices with
-     * their corresponding score where higher is more similar
+     * Returns the single best match.
      *
-     * @param query   The query string
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param cutoff  Keep only scores above cutoff
-     * @return A list of the results
+     * @param T type of the searched elements
+     * @param query searched string
+     * @param choices elements to search
+     * @param toText returns the string to compare for an element
+     * @param scorer rating of each pair
+     * @param cutoff lowest score that is kept
+     * @return the first best match, or `null` if nothing reaches [cutoff]
      */
-    fun <T> extractAll(
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extractOne(
         query: String,
         choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        cutoff: Int,
-    ): List<BoundExtractedResult<T>> {
-        val extractor = Extractor(cutoff)
-        return extractor.extractWithoutOrder(query, choices, toStringFunction, WeightedRatio())
-    }
-
-    /**
-     * Find the single best match above a score in a list of choices.
-     *
-     * @param query   A string to match against
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @param func    Scoring function
-     * @return An object containing the best match and it's score
-     */
-    fun <T : Any> extractOne(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-        func: Applicable,
-    ): BoundExtractedResult<T> {
-        val extractor = Extractor()
-        return extractor.extractOne(query, choices, toStringFunction, func)
-    }
-
-    /**
-     * Find the single best match above a score in a list of choices.
-     *
-     * @param query   A string to match against
-     * @param choices A list of choices
-     * @param toStringFunction The ToStringFunction to be applied to all choices.
-     * @return An object containing the best match and it's score
-     */
-    fun <T : Any> extractOne(
-        query: String,
-        choices: Collection<T>,
-        toStringFunction: ToStringFunction<T>,
-    ): BoundExtractedResult<T> {
-        val extractor = Extractor()
-        return extractor.extractOne(query, choices, toStringFunction, WeightedRatio())
-    }
+        toText: (T) -> String,
+        scorer: Scorer = Scorer.WEIGHTED_RATIO,
+        cutoff: Int = 0,
+    ): ExtractedResult<T>? = extractAll(query, choices, toText, scorer, cutoff).maxByOrNull { it.score }
 }

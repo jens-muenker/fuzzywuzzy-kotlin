@@ -81,14 +81,12 @@ publishing {
 
             pom {
                 name.set("fuzzywuzzy-kotlin")
-                description.set(
-                    "fuzzywuzzy-kotlin is an Android library for string matching based on the JavaWuzzy Python algorithm. The algorithm uses Levenshtein distance to calculate similarity between strings.",
-                )
+                description.set("Fuzzy string matching for Android, ported from RapidFuzz.")
                 url.set("https://github.com/jens-muenker/fuzzywuzzy-kotlin")
                 licenses {
                     license {
-                        name.set("GNU General Public License v2.0 or later")
-                        url.set("https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")
+                        name.set("MIT License")
+                        url.set("https://opensource.org/license/mit")
                     }
                 }
             }

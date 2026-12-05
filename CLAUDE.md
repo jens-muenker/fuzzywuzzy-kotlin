@@ -1,6 +1,6 @@
 # Claude / Agent Instructions
 
-fuzzywuzzy-kotlin: fuzzy string matching library (fork of JavaWuzzy) and Compose demo app. Project conventions are in `AGENTS.md`.
+fuzzywuzzy-kotlin: fuzzy string matching library (ported from RapidFuzz) and Compose demo app. Project conventions are in `AGENTS.md`.
 
 ## Always loaded
 

@@ -1,49 +1,44 @@
 # Ratio methods
 
-All methods are on `FuzzySearch` and return a score from 0 (nothing in common) to 100 (match).
+All methods are on `FuzzySearch` and return a score from 0 (nothing in common) to 100 (match). The
+scores follow [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz), rounded to integers.
 
 ## Overview
 
-| Method | Use it when | Preprocessing by default |
+| Method | Use it when | Default processor |
 |---|---|---|
-| `ratio` | Both strings should match as a whole | None |
-| `partialRatio` | The shorter string may be only a part of the longer one | None |
-| `tokenSortRatio`, `tokenSortPartialRatio` | The word order does not matter | Yes |
-| `tokenSetRatio`, `tokenSetPartialRatio` | Repeated or additional words should weigh little | Yes |
-| `weightedRatio` | You do not know in advance which of the above fits | Yes |
+| `ratio` | Both strings should match as a whole | `TextProcessor.NONE` |
+| `partialRatio` | The shorter string may be only a part of the longer one | `TextProcessor.NONE` |
+| `tokenSortRatio`, `tokenSortPartialRatio` | The word order does not matter | `TextProcessor.DEFAULT` |
+| `tokenSetRatio`, `tokenSetPartialRatio` | Repeated or additional words should weigh little | `TextProcessor.DEFAULT` |
+| `weightedRatio` | You do not know in advance which of the above fits | `TextProcessor.DEFAULT` |
 
-## Preprocessing
+## Processing
 
-Preprocessing replaces non-word characters with spaces, converts to lower case and trims.
-`ratio` and `partialRatio` compare the strings unchanged, so they are case-sensitive. Pass a string
-function to preprocess them as well:
+`TextProcessor.DEFAULT` replaces everything but letters and digits with spaces, trims and converts to
+lower case. Every method accepts a processor as third argument; it is a functional interface, so a
+lambda works too.
 
 ```kotlin
-import com.github.jensmuenker.fuzzywuzzy.algorithms.DefaultStringFunction
-
-FuzzySearch.ratio("New York", "new york") // 75
-FuzzySearch.ratio("New York", "new york", DefaultStringFunction()) // 100
+FuzzySearch.ratio("Berlin", "berlin") // 83
+FuzzySearch.ratio("Berlin", "berlin", TextProcessor.DEFAULT) // 100
 ```
-
-Every ratio method accepts such a `ToStringFunction<String>` as a third argument. To compare token or
-weighted ratios without preprocessing, pass `ToStringFunction.NO_PROCESS`.
 
 ## Simple ratio
 
-Compares both strings as a whole.
+Based on the number of insertions and deletions needed to turn one string into the other.
 
 ```kotlin
-FuzzySearch.ratio("mysmilarstring", "myawfullysimilarstirng") // 72
-FuzzySearch.ratio("mysmilarstring", "mysimilarstring") // 97
+FuzzySearch.ratio("kitten", "sitting") // 62
 ```
 
 ## Partial ratio
 
-Compares the shorter string with matching sections of the longer one.
+Compares the shorter string with every window of the longer one, including windows at the edges.
 
 ```kotlin
-FuzzySearch.ratio("similar", "somewhresimlrbetweenthisstring") // 27
-FuzzySearch.partialRatio("similar", "somewhresimlrbetweenthisstring") // 71
+FuzzySearch.ratio("river", "the river bank") // 53
+FuzzySearch.partialRatio("river", "the river bank") // 100
 ```
 
 ## Token sort ratio
@@ -51,31 +46,27 @@ FuzzySearch.partialRatio("similar", "somewhresimlrbetweenthisstring") // 71
 Sorts the words of both strings before comparing them.
 
 ```kotlin
-FuzzySearch.ratio("order words out of", "  words out of order") // 68
-FuzzySearch.tokenSortRatio("order words out of", "  words out of order") // 100
-FuzzySearch.tokenSortPartialRatio("order words out of", "  words out of order") // 100
+FuzzySearch.ratio("green apple pie", "pie apple green") // 60
+FuzzySearch.tokenSortRatio("green apple pie", "pie apple green") // 100
+FuzzySearch.tokenSortPartialRatio("apple pie", "pie green apple") // 80
 ```
 
 ## Token set ratio
 
-Splits both strings into sets of words and compares the shared words with each full set. Repetitions
-therefore do not lower the score.
+Compares the shared words with the words unique to each side. The partial variant returns 100 as soon
+as one word is shared.
 
 ```kotlin
-FuzzySearch.tokenSetRatio("fuzzy was a bear", "fuzzy fuzzy fuzzy bear") // 100
-FuzzySearch.tokenSetPartialRatio("fuzzy was a bear", "fuzzy fuzzy fuzzy bear") // 100
+FuzzySearch.tokenSetRatio("green apple", "apple apple green green") // 100
+FuzzySearch.tokenSetPartialRatio("green apple", "red apple") // 100
 ```
 
 ## Weighted ratio
 
-Combines the simple ratio with the other methods and returns the highest weighted score. For strings
-of similar length it considers the token ratios. If one string is at least 1.5 times as long as the
-other, it considers the partial ratios and scales them down, more strongly above a factor of 8. It
-returns 0 if either string is empty after preprocessing.
+Returns the highest of several weighted scores. If one string is less than 1.5 times as long as the
+other, it considers the token ratios, scaled by 0.95. Otherwise it also considers the partial ratios,
+scaled by 0.9, or by 0.6 above a length factor of 8. It returns 0 if either string is empty.
 
 ```kotlin
-FuzzySearch.weightedRatio(
-    "The quick brown fox jimps ofver the small lazy dog",
-    "the quick brown fox jumps over the small lazy dog",
-) // 97
+FuzzySearch.weightedRatio("apple pie", "Pie, apple!") // 95
 ```

@@ -1,29 +1,18 @@
 fuzzywuzzy-kotlin
-Copyright (C) 2023-2026 Jens Münker and the authors listed below
+Copyright (c) 2026 Jens Münker, MIT License (see LICENSE)
 
-This program is free software; you can redistribute it and/or modify it under the terms of the
-GNU General Public License as published by the Free Software Foundation; either version 2 of the
-License, or (at your option) any later version.
+RapidFuzz
+---------
 
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-General Public License in the file LICENSE for more details.
+The scoring functions, the default string processing and the reference values used in tests are
+ported from RapidFuzz, https://github.com/rapidfuzz/RapidFuzz, commit
+9eda587d993b86f04ba2433d4e07ddcb1a2b851a, MIT License:
 
-Origin
-------
+Copyright (c) 2020-present Max Bachmann
+Copyright (c) 2011 Adam Cohen
 
-fuzzywuzzy-kotlin is a translation of JavaWuzzy 1.4.0 to Kotlin.
+Earlier releases
+----------------
 
-* JavaWuzzy, https://github.com/xdrop/fuzzywuzzy
-  by xdrop, Tobias Burdow (burdoto) and contributors
-* FuzzyWuzzy, https://github.com/seatgeek/fuzzywuzzy
-  by SeatGeek and Adam Cohen
-* python-Levenshtein, https://github.com/ztane/python-Levenshtein
-  by David Necas (Yeti), Mikko Ohtamaa and Antti Haapala; ported to diffutils
-
-Changes
--------
-
-Since 2023-09-23: translated from Java to Kotlin and fixed an integer overflow in the Levenshtein
-ratio. Later: updated the build, added tests and a sample app, and renamed the package to
-com.github.jensmuenker.fuzzywuzzy (2026-12-05). The Git history records every change with its date.
+Releases up to 3.0.1 contained code translated from JavaWuzzy and are covered by the GNU General
+Public License, version 2.0 or later.
