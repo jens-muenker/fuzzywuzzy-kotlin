@@ -19,7 +19,7 @@ Preprocessing replaces non-word characters with spaces, converts to lower case a
 function to preprocess them as well:
 
 ```kotlin
-import com.frosch2010.fuzzywuzzy_kotlin.algorithms.DefaultStringFunction
+import com.github.jensmuenker.fuzzywuzzy.algorithms.DefaultStringFunction
 
 FuzzySearch.ratio("New York", "new york") // 75
 FuzzySearch.ratio("New York", "new york", DefaultStringFunction()) // 100
