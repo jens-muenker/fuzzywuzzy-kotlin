@@ -66,6 +66,13 @@ androidComponents {
     }
 }
 
+// The sources are distributed as well, so they need the license files too.
+tasks.withType<Jar>().matching { it.name.startsWith("source") }.configureEach {
+    into("META-INF/fuzzywuzzy-kotlin") {
+        from(rootProject.file("LICENSE"), rootProject.file("NOTICE"))
+    }
+}
+
 dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 package com.github.jensmuenker.fuzzywuzzy.sample
 
-import com.github.jensmuenker.fuzzywuzzy.FuzzySearch
+import com.github.jensmuenker.fuzzywuzzy.Fuzz
+import kotlin.math.roundToInt
 
 /** Result of a comparison, testable without Android dependencies. */
 sealed interface CompareResult {
@@ -20,5 +21,5 @@ fun compare(
     if (first.isEmpty() || second.isEmpty()) {
         CompareResult.MissingInput
     } else {
-        CompareResult.Ratio(FuzzySearch.ratio(first, second))
+        CompareResult.Ratio(Fuzz.ratio(first, second).roundToInt())
     }

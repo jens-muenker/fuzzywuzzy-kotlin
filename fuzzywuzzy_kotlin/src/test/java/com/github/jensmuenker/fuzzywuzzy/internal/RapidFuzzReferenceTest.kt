@@ -59,7 +59,7 @@ class RapidFuzzReferenceTest {
         assertEquals(99.22481, Scores.partialRatio("a".repeat(65), "a" + 'Ā' + "a".repeat(63)), TOLERANCE)
     }
 
-    /** Empty input is a match for some scores and a mismatch for others. */
+    /** Empty input is a match for some scores and a mismatch for others; the last value is derived from `fuzz_py.py`. */
     @Test
     fun emptyStrings() {
         assertEquals(100.0, Scores.ratio("", ""), TOLERANCE)

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Ported from RapidFuzz (distance/LCSseq_py.py and distance/Indel_py.py), see NOTICE.
+// Ported from RapidFuzz (distance/LCSseq_py.py and distance/Indel_py.py), Copyright (C) 2022 Max Bachmann,
+// see NOTICE. The original uses unlimited integers; the carry between 64-bit words is added here.
 package com.github.jensmuenker.fuzzywuzzy.internal
 
 /** Number of pattern positions that one state word covers. */

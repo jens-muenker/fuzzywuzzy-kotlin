@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// Ported from RapidFuzz (fuzz_py.py), see NOTICE.
+// Ported from RapidFuzz (fuzz_py.py), Copyright (C) 2022 Max Bachmann, see NOTICE.
 package com.github.jensmuenker.fuzzywuzzy.internal
 
 import kotlin.math.max
@@ -23,8 +23,17 @@ private const val PARTIAL_LENGTH_RATIO = 1.5
 /** Above this length factor [LONG_PARTIAL_SCALE] applies. */
 private const val LONG_LENGTH_RATIO = 8.0
 
-/** Includes Unicode separators, which `\s` alone does not match. */
-private val whitespace = Regex("[\\s\\p{Z}]+")
+/** The characters that Python treats as whitespace when RapidFuzz splits words. */
+private val whitespace = Regex("[\\t-\\r\\u001C-\\u001F\\u0085\\p{Z}]+")
+
+/** Orders words by code points like Python; the natural order of the JVM compares UTF-16 units. */
+private val byCodePoint =
+    Comparator<String> { first, second ->
+        val a = first.toCodePoints()
+        val b = second.toCodePoints()
+        val difference = a.indices.firstOrNull { it < b.size && a[it] != b[it] }
+        if (difference == null) a.size - b.size else a[difference] - b[difference]
+    }
 
 /**
  * Turns an edit distance into a score, so that strings of different length stay comparable.
@@ -64,7 +73,7 @@ private fun String.tokens(): List<String> = split(whitespace).filter { it.isNotE
  *
  * @return words sorted and separated by single spaces
  */
-private fun Collection<String>.sortedText(): String = sorted().joinToString(" ")
+private fun Collection<String>.sortedText(): String = sortedWith(byCodePoint).joinToString(" ")
 
 /** The scoring functions on already preprocessed strings, with the precision of the original. */
 internal object Scores {
@@ -111,6 +120,30 @@ internal object Scores {
         first: String,
         second: String,
     ): Double = ratio(first.tokens().sortedText(), second.tokens().sortedText())
+
+    /**
+     * The better of the set and the sort comparison.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    fun tokenRatio(
+        first: String,
+        second: String,
+    ): Double = max(tokenSetRatio(first, second), tokenSortRatio(first, second))
+
+    /**
+     * Compares as a whole, but treats empty input as a mismatch.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0; 0.0 if either string is empty
+     */
+    fun quickRatio(
+        first: String,
+        second: String,
+    ): Double = if (first.isEmpty() || second.isEmpty()) 0.0 else ratio(first, second)
 
     /**
      * Partial comparison after sorting the words.
@@ -194,8 +227,7 @@ internal object Scores {
         val lengthRatio = max(lengthA, lengthB).toDouble() / min(lengthA, lengthB)
         val whole = ratio(first, second)
         if (lengthRatio < PARTIAL_LENGTH_RATIO) {
-            val tokens = max(tokenSetRatio(first, second), tokenSortRatio(first, second))
-            return max(whole, tokens * TOKEN_SCALE)
+            return max(whole, tokenRatio(first, second) * TOKEN_SCALE)
         }
         val scale = if (lengthRatio <= LONG_LENGTH_RATIO) PARTIAL_SCALE else LONG_PARTIAL_SCALE
         val partial = max(whole, partialRatio(first, second) * scale)
@@ -203,7 +235,7 @@ internal object Scores {
     }
 
     /**
-     * Best of the partial token comparisons, used by [weightedRatio].
+     * Best of the partial token comparisons, also used by [weightedRatio].
      *
      * @param first first string
      * @param second second string

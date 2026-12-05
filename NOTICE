@@ -4,11 +4,12 @@ Copyright (c) 2026 Jens Münker, MIT License (see LICENSE)
 RapidFuzz
 ---------
 
-The scoring functions, the default string processing and the reference values used in tests are
-ported from RapidFuzz, https://github.com/rapidfuzz/RapidFuzz, commit
+The public API, the scoring and search functions, the default string processing and the reference
+values used in tests are ported from RapidFuzz, https://github.com/rapidfuzz/RapidFuzz, commit
 9eda587d993b86f04ba2433d4e07ddcb1a2b851a, MIT License:
 
 Copyright (c) 2020-present Max Bachmann
+Copyright (C) 2022 Max Bachmann
 Copyright (c) 2011 Adam Cohen
 
 Earlier releases

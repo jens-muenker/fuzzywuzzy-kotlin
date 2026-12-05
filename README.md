@@ -4,12 +4,13 @@
 [![JitPack downloads per month](https://jitpack.io/v/jens-muenker/fuzzywuzzy-kotlin/month.svg)](https://jitpack.io/#jens-muenker/fuzzywuzzy-kotlin)
 
 fuzzywuzzy-kotlin scores how similar two strings are and finds the best matches in a collection. It
-is a Kotlin port of the scoring functions of [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz).
+is a Kotlin port of `fuzz`, `process` and `utils.default_process` from
+[RapidFuzz](https://github.com/rapidfuzz/RapidFuzz) and uses its names, parameters and defaults.
 
 ## Features
 
 * Ratios for plain, partial, reordered and repeated words, plus a weighted combination.
-* Search in collections of strings or of your own objects.
+* Search in collections and maps of strings or of your own objects.
 * No dependencies besides the Kotlin standard library.
 
 ## Requirements
@@ -64,22 +65,28 @@ dependencies {
 ## Usage
 
 ```kotlin
-import com.github.jensmuenker.fuzzywuzzy.FuzzySearch
+import com.github.jensmuenker.fuzzywuzzy.Fuzz
+import com.github.jensmuenker.fuzzywuzzy.Process
+import com.github.jensmuenker.fuzzywuzzy.Utils
 ```
 
-Compare two strings. Scores range from 0 to 100:
+Compare two strings. Scores range from 0.0 to 100.0, and strings are compared exactly as given unless
+you pass a processor:
 
 ```kotlin
-FuzzySearch.ratio("kitten", "sitting") // 62
-FuzzySearch.weightedRatio("apple pie", "Pie, apple!") // 95
+Fuzz.ratio("kitten", "sitting") // 61.54
+Fuzz.wRatio("apple pie", "Pie, apple!") // 50.0
+Fuzz.wRatio("apple pie", "Pie, apple!", processor = Utils::defaultProcess) // 95.0
 ```
 
 Find the best match in a list:
 
 ```kotlin
 val cities = listOf("Berlin", "Bern", "Bergen", "Dublin", "Lisbon", "East Berlin")
-FuzzySearch.extractOne("berlin", cities)?.item // Berlin
+Process.extractOne("berlin", cities) // Match(choice=Berlin, score=83.33, key=0)
 ```
+
+Upgrading from an earlier version? Read the [migration guide](docs/migration.md) first.
 
 The package name differs from the dependency coordinates `com.github.jens-muenker:fuzzywuzzy-kotlin`,
 because package names cannot contain hyphens.
@@ -88,8 +95,8 @@ because package names cannot contain hyphens.
 
 | Document | Content |
 |---|---|
-| [Ratio methods](docs/algorithms.md) | How the scores differ and when to use which |
-| [Searching collections](docs/extraction.md) | Best matches, cutoff, limit, custom objects, Java usage |
+| [Scores](docs/algorithms.md) | How the scores differ and when to use which |
+| [Searching collections](docs/extraction.md) | Best matches, cutoff, limit, maps, custom objects, Java usage |
 | [Migration](docs/migration.md) | Upgrading from earlier major versions |
 | [Changelog](CHANGELOG.md) | Changes per release |
 | [Contributing](CONTRIBUTING.md) | Branches, checks, pull requests and releases |

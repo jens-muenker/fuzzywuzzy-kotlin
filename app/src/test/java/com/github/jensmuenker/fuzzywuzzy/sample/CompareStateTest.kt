@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 package com.github.jensmuenker.fuzzywuzzy.sample
 
-import com.github.jensmuenker.fuzzywuzzy.FuzzySearch
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -15,10 +14,7 @@ class CompareStateTest {
     @Test
     fun identicalStringsGiveHundred() = assertEquals(CompareResult.Ratio(100), compare("abc", "abc"))
 
+    /** Pins a rounded value, because the library reports fractions and the screen shows integers. */
     @Test
-    fun similarStringsGiveRatio() =
-        assertEquals(
-            CompareResult.Ratio(FuzzySearch.ratio("mysmilarstring", "mysimilarstring")),
-            compare("mysmilarstring", "mysimilarstring"),
-        )
+    fun similarStringsGiveRatio() = assertEquals(CompareResult.Ratio(91), compare("colour", "color"))
 }
