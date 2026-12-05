@@ -38,7 +38,7 @@ Then add the dependency to your module's `build.gradle.kts`:
 
 ```kotlin
 dependencies {
-    implementation("com.github.jens-muenker:fuzzywuzzy-kotlin:3.0.1") // x-release-please-version
+    implementation("com.github.jens-muenker:fuzzywuzzy-kotlin:4.0.0") // x-release-please-version
 }
 ```
 
@@ -58,7 +58,7 @@ Then add the dependency to your module's `build.gradle`:
 
 ```groovy
 dependencies {
-    implementation 'com.github.jens-muenker:fuzzywuzzy-kotlin:3.0.1' // x-release-please-version
+    implementation 'com.github.jens-muenker:fuzzywuzzy-kotlin:4.0.0' // x-release-please-version
 }
 ```
 

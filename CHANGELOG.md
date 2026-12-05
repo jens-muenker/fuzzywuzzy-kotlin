@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.0.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/3.0.1...4.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* The public API follows RapidFuzz (Fuzz, Process, Utils, Match), scores are Double and no score processes its input unless a processor is passed. The license changed from GPL-2.0-or-later to MIT. See docs/migration.md.
+
+### Features
+
+* replace the GPL-derived code with a RapidFuzz port under MIT ([#31](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/31)) ([d377367](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/d3773674ad5d0d0e64a23e903e0ed0c27f08d9d8)), closes [#30](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/30)
+
 ## [3.0.1](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/3.0.0...3.0.1) (2026-12-05)
 
 
