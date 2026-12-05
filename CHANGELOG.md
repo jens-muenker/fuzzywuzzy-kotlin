@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.1](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/3.0.0...3.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* license the project under GPL-2.0-or-later ([1d06b42](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/1d06b42f408346ce2d2e858a6bfcbe2a10025d2b))
+* license the project under GPL-2.0-or-later ([e0849d4](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/e0849d416440a2101bc8c36954a0ea06f826629b)), closes [#24](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/24)
+
 ## [3.0.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/2.0.0...3.0.0) (2026-12-05)
 
 
