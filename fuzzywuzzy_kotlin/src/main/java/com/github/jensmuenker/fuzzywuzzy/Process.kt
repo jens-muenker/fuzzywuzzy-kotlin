@@ -1,0 +1,357 @@
+// SPDX-License-Identifier: MIT
+// Ported from RapidFuzz (process_py.py), Copyright (C) 2022 Max Bachmann, see NOTICE.
+package com.github.jensmuenker.fuzzywuzzy
+
+/** Number of results of [Process.extract] unless the caller asks for another one. */
+private const val DEFAULT_LIMIT = 5
+
+/** Highest possible score; no later element can beat it. */
+private const val OPTIMAL_SCORE = 100.0
+
+/** Searches collections and maps; the counterpart of `rapidfuzz.process`. */
+object Process {
+    /**
+     * Returns the single best match.
+     *
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param scoreCutoff lowest score that is kept
+     * @return the first of the best matches, or `null` if nothing reaches [scoreCutoff]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun extractOne(
+        query: String,
+        choices: Iterable<String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        scoreCutoff: Double = 0.0,
+    ): Match<String, Int>? = best(processor(query), choices.indexed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Returns the single best match.
+     *
+     * @param K type of the keys
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param scoreCutoff lowest score that is kept
+     * @return the first of the best matches, or `null` if nothing reaches [scoreCutoff]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K> extractOne(
+        query: String,
+        choices: Map<K, String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        scoreCutoff: Double = 0.0,
+    ): Match<String, K>? = best(processor(query), choices.keyed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Returns the single best match.
+     *
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param scoreCutoff lowest score that is kept
+     * @return the first of the best matches, or `null` if nothing reaches [scoreCutoff]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extractOne(
+        query: T,
+        choices: Iterable<T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        scoreCutoff: Double = 0.0,
+    ): Match<T, Int>? = best(processor(query), choices.indexed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Returns the single best match.
+     *
+     * @param K type of the keys
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param scoreCutoff lowest score that is kept
+     * @return the first of the best matches, or `null` if nothing reaches [scoreCutoff]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K, T> extractOne(
+        query: T,
+        choices: Map<K, T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        scoreCutoff: Double = 0.0,
+    ): Match<T, K>? = best(processor(query), choices.keyed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Returns the best matches.
+     *
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param limit highest number of results, `null` for all; nothing is returned below 1
+     * @param scoreCutoff lowest score that is kept
+     * @return at most [limit] matches, best first; equal scores keep their order
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun extract(
+        query: String,
+        choices: Iterable<String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        limit: Int? = DEFAULT_LIMIT,
+        scoreCutoff: Double = 0.0,
+    ): List<Match<String, Int>> =
+        top(
+            matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff),
+            limit,
+        )
+
+    /**
+     * Returns the best matches.
+     *
+     * @param K type of the keys
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param limit highest number of results, `null` for all; nothing is returned below 1
+     * @param scoreCutoff lowest score that is kept
+     * @return at most [limit] matches, best first; equal scores keep their order
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K> extract(
+        query: String,
+        choices: Map<K, String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        limit: Int? = DEFAULT_LIMIT,
+        scoreCutoff: Double = 0.0,
+    ): List<Match<String, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+
+    /**
+     * Returns the best matches.
+     *
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param limit highest number of results, `null` for all; nothing is returned below 1
+     * @param scoreCutoff lowest score that is kept
+     * @return at most [limit] matches, best first; equal scores keep their order
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extract(
+        query: T,
+        choices: Iterable<T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        limit: Int? = DEFAULT_LIMIT,
+        scoreCutoff: Double = 0.0,
+    ): List<Match<T, Int>> = top(matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff), limit)
+
+    /**
+     * Returns the best matches.
+     *
+     * @param K type of the keys
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param limit highest number of results, `null` for all; nothing is returned below 1
+     * @param scoreCutoff lowest score that is kept
+     * @return at most [limit] matches, best first; equal scores keep their order
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K, T> extract(
+        query: T,
+        choices: Map<K, T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        limit: Int? = DEFAULT_LIMIT,
+        scoreCutoff: Double = 0.0,
+    ): List<Match<T, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+
+    /**
+     * Rates the elements lazily, so that large inputs need no intermediate list.
+     *
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param scoreCutoff lowest score that is kept
+     * @return matches in the order of [choices]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun extractIter(
+        query: String,
+        choices: Iterable<String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        scoreCutoff: Double = 0.0,
+    ): Sequence<Match<String, Int>> = matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Rates the elements lazily, so that large inputs need no intermediate list.
+     *
+     * @param K type of the keys
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor preparation applied to the query and every choice; by default they stay unchanged
+     * @param scoreCutoff lowest score that is kept
+     * @return matches in the order of [choices]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K> extractIter(
+        query: String,
+        choices: Map<K, String>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (String) -> String = { it },
+        scoreCutoff: Double = 0.0,
+    ): Sequence<Match<String, K>> = matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Rates the elements lazily, so that large inputs need no intermediate list.
+     *
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param scoreCutoff lowest score that is kept
+     * @return matches in the order of [choices]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <T> extractIter(
+        query: T,
+        choices: Iterable<T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        scoreCutoff: Double = 0.0,
+    ): Sequence<Match<T, Int>> = matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Rates the elements lazily, so that large inputs need no intermediate list.
+     *
+     * @param K type of the keys
+     * @param T type of the searched elements
+     * @param query searched element
+     * @param choices elements to search
+     * @param scorer rating of each pair
+     * @param processor returns the string to compare, for the query and every choice
+     * @param scoreCutoff lowest score that is kept
+     * @return matches in the order of [choices]
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <K, T> extractIter(
+        query: T,
+        choices: Map<K, T>,
+        scorer: Scorer = Fuzz::wRatio,
+        processor: (T) -> String,
+        scoreCutoff: Double = 0.0,
+    ): Sequence<Match<T, K>> = matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff)
+
+    /**
+     * Uses the position as key, so that collections and maps can be searched the same way.
+     *
+     * @return pairs of key and element
+     */
+    private fun <T> Iterable<T>.indexed(): Sequence<Pair<Int, T>> = asSequence().mapIndexed { index, item -> index to item }
+
+    /**
+     * Counterpart of [indexed] for maps.
+     *
+     * @return pairs of key and element
+     */
+    private fun <K, T> Map<K, T>.keyed(): Sequence<Pair<K, T>> = entries.asSequence().map { it.key to it.value }
+
+    /**
+     * Rates every element and keeps those that reach the cutoff.
+     *
+     * @param query prepared query
+     * @param entries pairs of key and element
+     * @param scorer rating of each pair
+     * @param toText returns the string to compare for an element
+     * @param scoreCutoff lowest score that is kept
+     * @return matches in the order of the entries
+     */
+    private fun <K, T> matches(
+        query: String,
+        entries: Sequence<Pair<K, T>>,
+        scorer: Scorer,
+        toText: (T) -> String,
+        scoreCutoff: Double,
+    ): Sequence<Match<T, K>> =
+        entries.mapNotNull { (key, item) ->
+            val score = scorer(query, toText(item), scoreCutoff)
+            if (score >= scoreCutoff) Match(item, score, key) else null
+        }
+
+    /**
+     * Searches the best element, raising the cutoff on the way so that scorers can give up early.
+     *
+     * @param query prepared query
+     * @param entries pairs of key and element
+     * @param scorer rating of each pair
+     * @param toText returns the string to compare for an element
+     * @param scoreCutoff lowest score that is kept
+     * @return the first of the best matches, or `null`
+     */
+    private fun <K, T> best(
+        query: String,
+        entries: Sequence<Pair<K, T>>,
+        scorer: Scorer,
+        toText: (T) -> String,
+        scoreCutoff: Double,
+    ): Match<T, K>? {
+        var result: Match<T, K>? = null
+        var cutoff = scoreCutoff
+        for ((key, item) in entries) {
+            val score = scorer(query, toText(item), cutoff)
+            if (score >= cutoff && (result == null || score > result.score)) {
+                cutoff = score
+                result = Match(item, score, key)
+            }
+            if (score == OPTIMAL_SCORE) break
+        }
+        return result
+    }
+
+    /**
+     * Orders by score and shortens the result.
+     *
+     * @param matches matches in input order
+     * @param limit highest number of results, `null` for all
+     * @return matches, best first
+     */
+    private fun <K, T> top(
+        matches: Sequence<Match<T, K>>,
+        limit: Int?,
+    ): List<Match<T, K>> {
+        val sorted = matches.toList().sortedByDescending { it.score }
+        return if (limit == null) sorted else sorted.take(limit.coerceAtLeast(0))
+    }
+}

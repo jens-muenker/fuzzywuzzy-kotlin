@@ -1,100 +1,91 @@
 # Searching collections
 
-The `extract` methods score a query against every element of a collection. Unless you pass another
-algorithm, they use the [weighted ratio](algorithms.md#weighted-ratio).
+`Process`, the counterpart of `rapidfuzz.process`, scores a query against every element of a
+collection or map. Unless you pass another scorer, it uses [`wRatio`](algorithms.md#weighted-ratio).
 
-The examples use this list:
+The examples use this list. Results in comments are shortened to two decimals.
 
 ```kotlin
-val engines = listOf("google", "bing", "facebook", "linkedin", "twitter", "googleplus", "bingnews", "plexoogl")
+val cities = listOf("Berlin", "Bern", "Bergen", "Dublin", "Lisbon", "East Berlin")
+val process: (String) -> String = Utils::defaultProcess
 ```
 
-## Methods
+## Functions
 
-| Method | Returns |
+| Function | Returns |
 |---|---|
-| `extractOne` | The best match |
-| `extractTop` | The best matches, highest score first, at most `limit` |
-| `extractSorted` | All matches, highest score first |
-| `extractAll` | All matches in the order of the collection |
+| `extractOne` | The first best match, or `null` if nothing reaches the cutoff |
+| `extract` | The best matches, highest score first, at most `limit` (default 5) |
+| `extractIter` | A lazy sequence of all matches in input order |
 
-Each result has the matched `string`, its `score` and its `index` in the collection.
+Each `Match` has the unprocessed `choice`, the `score` and the `key`: the position in a collection, or
+the key in a map.
 
-## Best match
+## Parameters
 
-```kotlin
-FuzzySearch.extractOne("goolge", engines) // (string: google, score: 83, index: 0)
-```
-
-`extractOne` throws `NoSuchElementException` if the collection is empty.
+| Parameter | Default | Effect |
+|---|---|---|
+| `scorer` | `Fuzz::wRatio` | Rating of each pair |
+| `processor` | no change | Preparation of the query and every choice |
+| `limit` | `5` | Highest number of results of `extract`; `null` returns all |
+| `scoreCutoff` | `0.0` | Matches with a lower score are dropped |
 
 ## Limit and cutoff
 
-`limit` restricts the number of results. `cutoff` drops results with a score below it.
-
 ```kotlin
-// limit 3
-FuzzySearch.extractTop("goolge", engines, 3)
-// [(string: google, score: 83, index: 0), (string: googleplus, score: 75, index: 5),
-//  (string: plexoogl, score: 43, index: 7)]
-
-// limit 3, cutoff 50
-FuzzySearch.extractTop("goolge", engines, 3, 50)
-// [(string: google, score: 83, index: 0), (string: googleplus, score: 75, index: 5)]
+Process.extractOne("berlin", cities) // Match(choice=Berlin, score=83.33, key=0)
+Process.extract("berlin", cities, processor = process).map { it.choice }
+// [Berlin, East Berlin, Bern, Bergen, Dublin]
+Process.extract("berlin", cities, processor = process, limit = 3, scoreCutoff = 85.0).map { it.choice }
+// [Berlin, East Berlin]
+Process.extract("berlin", cities, processor = process, limit = null).size // 6
+Process.extractIter("berlin", cities, processor = process).map { it.score.toInt() }.toList()
+// [100, 80, 66, 66, 50, 90]
 ```
 
-## All matches
+## Choosing the scorer
 
-For `extractSorted` and `extractAll`, a number as third argument is the cutoff, not a limit.
+Pass a function of `Fuzz`, or your own lambda. Its third argument is the lowest score that still
+matters.
 
 ```kotlin
-FuzzySearch.extractSorted("goolge", engines, 40)
-// [(string: google, score: 83, index: 0), (string: googleplus, score: 75, index: 5),
-//  (string: plexoogl, score: 43, index: 7)]
+Process.extractOne("berlin", cities, scorer = Fuzz::ratio, processor = process)?.choice // Berlin
 
-FuzzySearch.extractAll("goolge", engines)
-// [(string: google, score: 83, index: 0), (string: bing, score: 22, index: 1),
-//  (string: facebook, score: 29, index: 2), (string: linkedin, score: 29, index: 3),
-//  (string: twitter, score: 15, index: 4), (string: googleplus, score: 75, index: 5),
-//  (string: bingnews, score: 29, index: 6), (string: plexoogl, score: 43, index: 7)]
+val sameLength: Scorer = { query, choice, _ -> if (query.length == choice.length) 100.0 else 0.0 }
+Process.extractOne("Oslo", cities, scorer = sameLength)?.choice // Bern
 ```
 
-## Choosing the algorithm
-
-Pass any `Applicable`, for example one of the ratio classes:
+## Maps
 
 ```kotlin
-import com.github.jensmuenker.fuzzywuzzy.ratios.SimpleRatio
-
-FuzzySearch.extractOne("goolge", engines, SimpleRatio()) // (string: google, score: 83, index: 0)
+val capitals = mapOf("de" to "Berlin", "ie" to "Dublin")
+Process.extractOne("Berlin", capitals)?.key // de
 ```
 
 ## Custom objects
 
-For other element types, pass a `ToStringFunction<T>` that returns the text to compare. It is a
-regular interface, so Kotlin needs an object expression instead of a lambda.
+For other element types, the processor is required. It returns the string to compare, for the query as
+well as for every choice.
 
 ```kotlin
-import com.github.jensmuenker.fuzzywuzzy.ToStringFunction
+data class City(val name: String, val country: String)
 
-data class Team(val city: String, val name: String)
-
-val byName = object : ToStringFunction<Team> {
-    override fun apply(item: Team): String = "${item.city} ${item.name}"
-}
-val teams = listOf(Team("New York", "Jets"), Team("Dallas", "Cowboys"))
-
-val match = FuzzySearch.extractOne("cowboys", teams, byName)
-match.referent // Team(city=Dallas, name=Cowboys)
-match.score // 90
+val places = listOf(City("Dublin", "Ireland"), City("Lisbon", "Portugal"))
+val best = Process.extractOne(City("lisbon", "portugal"), places, processor = { "${it.name} ${it.country}".lowercase() })
+best?.choice // City(name=Lisbon, country=Portugal)
+best?.score // 100.0
 ```
 
 ## Usage from Java
 
-The ratio methods are static, except `weightedRatio` with a string function. Call that one and the
-`extract` methods through `FuzzySearch.INSTANCE`.
+All functions are static. Import `Process` explicitly: with a wildcard import its name is ambiguous
+with `java.lang.Process`.
 
 ```java
-int score = FuzzySearch.ratio("mysmilarstring", "mysimilarstring");
-ExtractedResult best = FuzzySearch.INSTANCE.extractOne("cowboys", teams);
+import com.github.jensmuenker.fuzzywuzzy.Fuzz;
+import com.github.jensmuenker.fuzzywuzzy.Match;
+import com.github.jensmuenker.fuzzywuzzy.Process;
+
+double score = Fuzz.ratio("kitten", "sitting");
+Match<String, Integer> best = Process.extractOne("berlin", cities);
 ```
