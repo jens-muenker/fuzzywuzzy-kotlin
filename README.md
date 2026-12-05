@@ -66,12 +66,24 @@ dependencies {
 }
 ```
 
+## Upgrading to 3.0.0
+
+Version 3.0.0 renames the package. Replace the prefix of your imports; subpackages keep their names.
+
+| Before | After |
+|---|---|
+| `com.frosch2010.fuzzywuzzy_kotlin` | `com.github.jensmuenker.fuzzywuzzy` |
+
+The dependency coordinates do not change. Releases up to 2.0.0 keep the old package.
+
 ## Usage
 
-The package name differs from the dependency coordinates, so import it like this:
+The package name `com.github.jensmuenker.fuzzywuzzy` differs from the dependency coordinates
+`com.github.jens-muenker:fuzzywuzzy-kotlin`, because package names cannot contain hyphens. Import the
+library like this:
 
 ```kotlin
-import com.frosch2010.fuzzywuzzy_kotlin.FuzzySearch
+import com.github.jensmuenker.fuzzywuzzy.FuzzySearch
 ```
 
 Compare two strings. Scores range from 0 to 100:

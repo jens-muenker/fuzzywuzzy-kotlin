@@ -64,7 +64,7 @@ FuzzySearch.extractAll("goolge", engines)
 Pass any `Applicable`, for example one of the ratio classes:
 
 ```kotlin
-import com.frosch2010.fuzzywuzzy_kotlin.ratios.SimpleRatio
+import com.github.jensmuenker.fuzzywuzzy.ratios.SimpleRatio
 
 FuzzySearch.extractOne("goolge", engines, SimpleRatio()) // (string: google, score: 83, index: 0)
 ```
@@ -75,7 +75,7 @@ For other element types, pass a `ToStringFunction<T>` that returns the text to c
 regular interface, so Kotlin needs an object expression instead of a lambda.
 
 ```kotlin
-import com.frosch2010.fuzzywuzzy_kotlin.ToStringFunction
+import com.github.jensmuenker.fuzzywuzzy.ToStringFunction
 
 data class Team(val city: String, val name: String)
 

@@ -1,0 +1,12 @@
+package com.github.jensmuenker.fuzzywuzzy.model
+
+class BoundExtractedResult<T>(
+    val referent: T,
+    var string: String,
+    val score: Int,
+    val index: Int,
+) : Comparable<BoundExtractedResult<T>> {
+    override fun toString(): String = "(string: $string, score: $score, index: $index)"
+
+    override fun compareTo(o: BoundExtractedResult<T>): Int = score.compareTo(o.score)
+}
