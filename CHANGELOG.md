@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.0.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/2.0.0...3.0.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* replace the import prefix com.frosch2010.fuzzywuzzy_kotlin with com.github.jensmuenker.fuzzywuzzy. The sample app gets a new applicationId.
+
+### Features
+
+* rename package to com.github.jensmuenker.fuzzywuzzy ([ee87492](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/ee8749281cf94f77b53b239a683f6d55cf0cb324))
+
+
+### Bug Fixes
+
+* **deps:** update dependency org.mockito:mockito-core to v5.25.0 ([#10](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/10)) ([12902cc](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/12902cccbe929fc2513146dbf0cd342219e8d196))
+
 ## [2.0.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/1.0.1...2.0.0) (2026-12-04)
 
 
