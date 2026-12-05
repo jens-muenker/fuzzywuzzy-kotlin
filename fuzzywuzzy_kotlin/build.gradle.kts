@@ -9,7 +9,7 @@ plugins {
 val libraryVersion: String = System.getenv("VERSION") ?: "0.0.0-SNAPSHOT"
 
 android {
-    namespace = "com.frosch2010.fuzzywuzzy_kotlin"
+    namespace = "com.github.jensmuenker.fuzzywuzzy"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
@@ -48,7 +48,7 @@ dependencies {
 publishing {
     publications {
         register<MavenPublication>("release") {
-            groupId = "com.frosch2010"
+            groupId = "com.github.jensmuenker"
             artifactId = "fuzzywuzzy_kotlin"
             version = libraryVersion
 

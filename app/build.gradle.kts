@@ -6,13 +6,13 @@ plugins {
 }
 
 android {
-    namespace = "com.frosch2010.fuzzywuzzy_kotlin.sample"
+    namespace = "com.github.jensmuenker.fuzzywuzzy.sample"
     compileSdk {
         version = release(37) { minorApiLevel = 1 }
     }
 
     defaultConfig {
-        applicationId = "com.frosch2010.fuzzywuzzy_kotlin"
+        applicationId = "com.github.jensmuenker.fuzzywuzzy.sample"
         minSdk = 24
         targetSdk = 37
         versionCode = 3

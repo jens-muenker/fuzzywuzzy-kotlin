@@ -13,7 +13,7 @@ paths:
 
 # Android Code Style (fuzzywuzzy-kotlin)
 
-Package `com.frosch2010.fuzzywuzzy_kotlin`. Modules: `:app` (Compose demo app) and `:fuzzywuzzy_kotlin` (string matching library); no DI framework. Where this conflicts with generic Android knowledge, **this skill** applies.
+Package `com.github.jensmuenker.fuzzywuzzy`. Modules: `:app` (Compose demo app) and `:fuzzywuzzy_kotlin` (string matching library); no DI framework. Where this conflicts with generic Android knowledge, **this skill** applies.
 Passive rules: `.claude/rules/android-*.md`. Slash: `/android-code-style [review|compose|xml|architecture|data|test]`.
 
 Levels: **MUST** blocks the merge, **SHOULD** requires justifying a deviation in the PR, **MUST NOT** is forbidden.
