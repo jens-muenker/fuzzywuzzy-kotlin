@@ -39,6 +39,33 @@ android {
     }
 }
 
+/** Copies the license files into a resource directory, so that the AAR carries the terms it ships under. */
+abstract class LicenseResourcesTask : DefaultTask() {
+    @get:InputFiles
+    abstract val licenseFiles: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun copyLicenseFiles() {
+        // A project-specific folder avoids clashes with the META-INF/LICENSE files of other libraries.
+        val target = outputDirectory.get().dir("META-INF/fuzzywuzzy-kotlin").asFile
+        target.mkdirs()
+        licenseFiles.forEach { it.copyTo(target.resolve(it.name), overwrite = true) }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        val licenseResources =
+            tasks.register<LicenseResourcesTask>("${variant.name}LicenseResources") {
+                licenseFiles.from(rootProject.file("LICENSE"), rootProject.file("NOTICE"))
+            }
+        variant.sources.resources?.addGeneratedSourceDirectory(licenseResources, LicenseResourcesTask::outputDirectory)
+    }
+}
+
 dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
@@ -60,8 +87,8 @@ publishing {
                 url.set("https://github.com/jens-muenker/fuzzywuzzy-kotlin")
                 licenses {
                     license {
-                        name.set("Apache License 2.0")
-                        url.set("https://www.apache.org/licenses/LICENSE-2.0.txt")
+                        name.set("GNU General Public License v2.0 or later")
+                        url.set("https://www.gnu.org/licenses/old-licenses/gpl-2.0.html")
                     }
                 }
             }

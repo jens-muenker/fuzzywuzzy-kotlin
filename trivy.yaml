@@ -1,6 +1,7 @@
 # Trivy configuration for reusable-trivy-fs.yml (filesystem scan).
-# License policy: network copyleft and usage restrictions are forbidden (CRITICAL),
-# strong copyleft without exception is restricted (HIGH). The project is licensed under Apache-2.0.
+# License policy: network copyleft and usage restrictions are forbidden (CRITICAL). The project is
+# GPL-2.0-or-later, so GPL-2.0-only is restricted (HIGH): it cannot be combined with the Apache-2.0
+# libraries of the sample app, which requires GPL 3.0.
 license:
   forbidden:
     - AGPL-1.0
@@ -16,8 +17,5 @@ license:
     - CC-BY-NC-SA-4.0
   restricted:
     - GPL-2.0-only
-    - GPL-2.0-or-later
-    - GPL-3.0-only
-    - GPL-3.0-or-later
   ignored:
     - GPL-2.0-with-classpath-exception
