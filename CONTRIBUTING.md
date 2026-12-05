@@ -2,8 +2,9 @@
 
 ## License
 
-Contributions are accepted under `GPL-2.0-or-later`. Start new Kotlin files with
-`// SPDX-License-Identifier: GPL-2.0-or-later`.
+Contributions are accepted under the MIT License. Start new Kotlin files with
+`// SPDX-License-Identifier: MIT`. Do not take code or tests from GPL-licensed projects, including
+JavaWuzzy, FuzzyWuzzy, python-Levenshtein and `rapidfuzz/Levenshtein`.
 
 ## Requirements
 

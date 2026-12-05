@@ -1,122 +1,108 @@
-// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-License-Identifier: MIT
 package com.github.jensmuenker.fuzzywuzzy
 
-import com.github.jensmuenker.fuzzywuzzy.algorithms.DefaultStringFunction
-import com.github.jensmuenker.fuzzywuzzy.ratios.SimpleRatio
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
-import org.junit.Assert.assertThrows
 import org.junit.Test
+import kotlin.math.roundToInt
+
+/** The documented examples print scores with two decimals. */
+private const val TOLERANCE = 0.005
 
 /**
  * Pins the results shown in the README and in `docs/`, because documented examples otherwise
  * become wrong without anyone noticing.
  */
 class DocumentationExamplesTest {
-    private val engines =
-        listOf("google", "bing", "facebook", "linkedin", "twitter", "googleplus", "bingnews", "plexoogl")
+    /** Same list as in `docs/extraction.md`, so that its results can be compared line by line. */
+    private val cities = listOf("Berlin", "Bern", "Bergen", "Dublin", "Lisbon", "East Berlin")
 
-    private val topThree =
-        "[(string: google, score: 83, index: 0), (string: googleplus, score: 75, index: 5), " +
-            "(string: plexoogl, score: 43, index: 7)]"
-
-    /** Guards the case sensitivity that the documentation warns about. */
+    /** Guards the scores that explain processing and how plain and partial ratios differ. */
     @Test
-    fun preprocessingExamples() {
-        assertEquals(75, FuzzySearch.ratio("New York", "new york"))
-        assertEquals(100, FuzzySearch.ratio("New York", "new york", DefaultStringFunction()))
-        assertEquals(100, FuzzySearch.weightedRatio("New York", "new york"))
+    fun ratioExamples() {
+        assertEquals(61.54, Fuzz.ratio("kitten", "sitting"), TOLERANCE)
+        assertEquals(83.33, Fuzz.ratio("Berlin", "berlin"), TOLERANCE)
+        assertEquals(100.0, Fuzz.ratio("Berlin", "berlin", processor = Utils::defaultProcess), TOLERANCE)
+        assertEquals(0.0, Fuzz.ratio("kitten", "sitting", scoreCutoff = 70.0), TOLERANCE)
+        assertEquals(52.63, Fuzz.ratio("river", "the river bank"), TOLERANCE)
+        assertEquals(100.0, Fuzz.partialRatio("river", "the river bank"), TOLERANCE)
     }
 
-    /** Guards the scores that explain how the simple and partial ratios differ. */
+    /** Guards the scores that explain word order, repetitions and the weighted combination. */
     @Test
-    fun simpleAndPartialRatioExamples() {
-        assertEquals(72, FuzzySearch.ratio("mysmilarstring", "myawfullysimilarstirng"))
-        assertEquals(97, FuzzySearch.ratio("mysmilarstring", "mysimilarstring"))
-        assertEquals(27, FuzzySearch.ratio("similar", "somewhresimlrbetweenthisstring"))
-        assertEquals(71, FuzzySearch.partialRatio("similar", "somewhresimlrbetweenthisstring"))
+    fun tokenAndWeightedExamples() {
+        assertEquals(60.0, Fuzz.ratio("green apple pie", "pie apple green"), TOLERANCE)
+        assertEquals(100.0, Fuzz.tokenSortRatio("green apple pie", "pie apple green"), TOLERANCE)
+        assertEquals(80.0, Fuzz.partialTokenSortRatio("apple pie", "pie green apple"), TOLERANCE)
+        assertEquals(100.0, Fuzz.tokenSetRatio("green apple", "apple apple green green"), TOLERANCE)
+        assertEquals(100.0, Fuzz.partialTokenSetRatio("green apple", "red apple"), TOLERANCE)
+        assertEquals(50.0, Fuzz.wRatio("apple pie", "Pie, apple!"), TOLERANCE)
+        assertEquals(95.0, Fuzz.wRatio("apple pie", "Pie, apple!", processor = Utils::defaultProcess), TOLERANCE)
+        assertEquals(0.0, Fuzz.qRatio("", ""), TOLERANCE)
     }
 
-    /** Guards the scores that explain word order and repetitions. */
+    /** Guards the search examples including order, limit, cutoff and the choice of the scorer. */
     @Test
-    fun tokenRatioExamples() {
-        val first = "order words out of"
-        val second = "  words out of order"
-        assertEquals(68, FuzzySearch.ratio(first, second))
-        assertEquals(100, FuzzySearch.tokenSortRatio(first, second))
-        assertEquals(100, FuzzySearch.tokenSortPartialRatio(first, second))
-        assertEquals(100, FuzzySearch.tokenSetRatio("fuzzy was a bear", "fuzzy fuzzy fuzzy bear"))
-        assertEquals(100, FuzzySearch.tokenSetPartialRatio("fuzzy was a bear", "fuzzy fuzzy fuzzy bear"))
-    }
+    fun searchExamples() {
+        val process: (String) -> String = Utils::defaultProcess
 
-    /** Guards the weighted ratio example. */
-    @Test
-    fun weightedRatioExample() {
+        assertEquals(0, Process.extractOne("berlin", cities)?.key)
+        assertEquals(83.33, Process.extractOne("berlin", cities)!!.score, TOLERANCE)
         assertEquals(
-            97,
-            FuzzySearch.weightedRatio(
-                "The quick brown fox jimps ofver the small lazy dog",
-                "the quick brown fox jumps over the small lazy dog",
-            ),
+            listOf("Berlin", "East Berlin", "Bern", "Bergen", "Dublin"),
+            Process.extract("berlin", cities, processor = process).map { it.choice },
         )
-    }
-
-    /** Guards the best-match examples, including the documented failure on empty input. */
-    @Test
-    fun extractOneExamples() {
-        val teams = listOf("Atlanta Falcons", "New York Jets", "New York Giants", "Dallas Cowboys")
-        assertEquals("(string: Dallas Cowboys, score: 90, index: 3)", FuzzySearch.extractOne("cowboys", teams).toString())
-        assertEquals("(string: google, score: 83, index: 0)", FuzzySearch.extractOne("goolge", engines).toString())
         assertEquals(
-            "(string: google, score: 83, index: 0)",
-            FuzzySearch.extractOne("goolge", engines, SimpleRatio()).toString(),
+            listOf("Berlin", "East Berlin"),
+            Process.extract("berlin", cities, processor = process, limit = 3, scoreCutoff = 85.0).map { it.choice },
         )
-        assertThrows(NoSuchElementException::class.java) { FuzzySearch.extractOne("goolge", emptyList()) }
-    }
-
-    /** Guards the difference between limit and cutoff, which the old documentation mixed up. */
-    @Test
-    fun limitAndCutoffExamples() {
-        assertEquals(topThree, FuzzySearch.extractTop("goolge", engines, 3).toString())
+        assertEquals(6, Process.extract("berlin", cities, processor = process, limit = null).size)
         assertEquals(
-            "[(string: google, score: 83, index: 0), (string: googleplus, score: 75, index: 5)]",
-            FuzzySearch.extractTop("goolge", engines, 3, 50).toString(),
+            listOf(100, 80, 66, 66, 50, 90),
+            Process.extractIter("berlin", cities, processor = process).map { it.score.toInt() }.toList(),
         )
-        assertEquals(topThree, FuzzySearch.extractSorted("goolge", engines, 40).toString())
+        assertEquals("Berlin", Process.extractOne("berlin", cities, scorer = Fuzz::ratio, processor = process)?.choice)
     }
 
-    /** Guards that `extractAll` keeps the order of the collection. */
+    /** Guards the example of a custom scorer. */
     @Test
-    fun extractAllExample() {
-        assertEquals(
-            listOf(83, 22, 29, 29, 15, 75, 29, 43),
-            FuzzySearch.extractAll("goolge", engines).map { it.score },
-        )
+    fun customScorer() {
+        val sameLength: Scorer = { query, choice, _ -> if (query.length == choice.length) 100.0 else 0.0 }
+
+        assertEquals("Bern", Process.extractOne("Oslo", cities, scorer = sameLength)?.choice)
     }
 
-    /** Guards the custom object example, including that it compiles as written. */
+    /** Guards the example of the migration guide, which users copy while upgrading. */
     @Test
-    fun customObjectExample() {
-        val byName =
-            object : ToStringFunction<Team> {
-                override fun apply(item: Team): String = "${item.city} ${item.name}"
-            }
-        val teams = listOf(Team("New York", "Jets"), Team("Dallas", "Cowboys"))
+    fun migrationExample() {
+        val best = Process.extract("berlin", cities, processor = Utils::defaultProcess, limit = 3, scoreCutoff = 80.0)
 
-        val match = FuzzySearch.extractOne("cowboys", teams, byName)
+        assertEquals(listOf("Berlin", "East Berlin", "Bern"), best.map { it.choice })
+        assertEquals(95, Fuzz.wRatio("apple pie", "Pie, apple!", processor = Utils::defaultProcess).roundToInt())
+    }
 
-        assertSame(teams[1], match.referent)
-        assertEquals(90, match.score)
+    /** Guards the map and custom object examples. */
+    @Test
+    fun mapsAndCustomObjects() {
+        val capitals = mapOf("de" to "Berlin", "ie" to "Dublin")
+        assertEquals("de", Process.extractOne("Berlin", capitals)?.key)
+
+        val places = listOf(City("Dublin", "Ireland"), City("Lisbon", "Portugal"))
+        val best =
+            Process.extractOne(City("lisbon", "portugal"), places, processor = { "${it.name} ${it.country}".lowercase() })
+
+        assertSame(places[1], best?.choice)
+        assertEquals(100.0, best!!.score, TOLERANCE)
     }
 
     /**
      * Element type of the custom object example.
      *
-     * @property city first part of the compared text
-     * @property name second part of the compared text
+     * @property name first part of the compared text
+     * @property country second part of the compared text
      */
-    private data class Team(
-        val city: String,
+    private data class City(
         val name: String,
+        val country: String,
     )
 }
