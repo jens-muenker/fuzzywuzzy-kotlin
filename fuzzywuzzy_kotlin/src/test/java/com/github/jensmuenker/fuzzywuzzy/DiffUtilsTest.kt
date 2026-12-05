@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
 package com.github.jensmuenker.fuzzywuzzy
 
 import com.github.jensmuenker.fuzzywuzzy.diffutils.DiffUtils

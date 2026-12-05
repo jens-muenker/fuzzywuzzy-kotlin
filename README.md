@@ -121,5 +121,12 @@ If this library is useful to you or your apps, consider supporting its developme
 
 ## License
 
-* Translation to Kotlin and future work: Apache License 2.0, see [LICENSE](LICENSE).
-* JavaWuzzy: GNU General Public License 2.0, see [licenses/GPL-2.0.txt](licenses/GPL-2.0.txt).
+fuzzywuzzy-kotlin is licensed under the GNU General Public License, version 2.0 or any later version
+(`GPL-2.0-or-later`), see [LICENSE](LICENSE). It is a translation of GPL-licensed projects; their
+authors are named in [NOTICE](NOTICE).
+
+* If you distribute an app that contains this library, the GPL applies to the app. In general you
+  have to license it under the GPL and offer its complete source code.
+* Libraries under Apache 2.0, such as AndroidX, can only be combined with it under GPL 3.0, which
+  "or any later version" permits.
+* Releases up to 3.0.0 stated Apache 2.0 by mistake.

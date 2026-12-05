@@ -1,5 +1,10 @@
 # Contributing
 
+## License
+
+Contributions are accepted under `GPL-2.0-or-later`. Start new Kotlin files with
+`// SPDX-License-Identifier: GPL-2.0-or-later`.
+
 ## Requirements
 
 * JDK 21.
