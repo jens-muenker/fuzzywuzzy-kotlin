@@ -1,6 +1,6 @@
 [versions]
 agp = "9.5.3"
-kotlin = "2.4.21"
+kotlin = "2.5.0"
 kover = "0.9.11"
 ktlint = "14.2.0"
 composeBom = "2026.12.00"
