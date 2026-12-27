@@ -1,6 +1,9 @@
 [versions]
 agp = "9.5.3"
 kotlin = "2.5.0"
+# Kotlin release the published library targets. No [libraries] entry refers to it, so Renovate leaves it
+# alone while the compiler above moves on; raising it raises what consumers need.
+kotlinLibrary = "2.4.21"
 kover = "0.9.11"
 ktlint = "15.0.1"
 composeBom = "2026.12.00"
