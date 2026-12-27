@@ -2,11 +2,42 @@
 // Ported from RapidFuzz (process_py.py), Copyright (C) 2022 Max Bachmann, see NOTICE.
 package com.github.jensmuenker.fuzzywuzzy
 
+import java.util.PriorityQueue
+
 /** Number of results of [Process.extract] unless the caller asks for another one. */
 private const val DEFAULT_LIMIT = 5
 
 /** Highest possible score; no later element can beat it. */
 private const val OPTIMAL_SCORE = 100.0
+
+/** Size the collection of kept matches starts with, so that a huge limit does not reserve memory up front. */
+private const val INITIAL_CAPACITY = 64
+
+/**
+ * A kept match together with its place in the input, which decides between equal scores.
+ *
+ * @param T type of the searched elements
+ * @param K type of the keys
+ * @property position number of the match in input order
+ * @property match rated element
+ */
+private class Ranked<T, K>(
+    val position: Int,
+    val match: Match<T, K>,
+)
+
+/**
+ * The reverse of the result order: lowest score first and, among equal scores, the latest element first.
+ *
+ * @param T type of the searched elements
+ * @param K type of the keys
+ * @return comparator for the kept matches
+ */
+private fun <T, K> worstFirst(): Comparator<Ranked<T, K>> =
+    Comparator { first, second ->
+        val byScore = first.match.score.compareTo(second.match.score)
+        if (byScore != 0) byScore else second.position.compareTo(first.position)
+    }
 
 /** Searches collections and maps; the counterpart of `rapidfuzz.process`. */
 object Process {
@@ -351,7 +382,18 @@ object Process {
         matches: Sequence<Match<T, K>>,
         limit: Int?,
     ): List<Match<T, K>> {
-        val sorted = matches.toList().sortedByDescending { it.score }
-        return if (limit == null) sorted else sorted.take(limit.coerceAtLeast(0))
+        if (limit == null) return matches.toList().sortedByDescending { it.score }
+        if (limit <= 0) return emptyList()
+        // Only the best `limit` matches are held; the head is the one that the next better match replaces.
+        val kept = PriorityQueue(minOf(limit, INITIAL_CAPACITY), worstFirst<T, K>())
+        matches.forEachIndexed { position, match ->
+            if (kept.size < limit) {
+                kept.add(Ranked(position, match))
+            } else if (match.score.compareTo(kept.element().match.score) > 0) {
+                kept.remove()
+                kept.add(Ranked(position, match))
+            }
+        }
+        return List(kept.size) { kept.remove().match }.asReversed()
     }
 }
