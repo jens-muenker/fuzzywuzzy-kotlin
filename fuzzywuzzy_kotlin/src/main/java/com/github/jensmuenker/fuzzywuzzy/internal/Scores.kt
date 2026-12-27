@@ -2,6 +2,7 @@
 // Ported from RapidFuzz (fuzz_py.py), Copyright (C) 2022 Max Bachmann, see NOTICE.
 package com.github.jensmuenker.fuzzywuzzy.internal
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -23,18 +24,6 @@ private const val PARTIAL_LENGTH_RATIO = 1.5
 /** Above this length factor [LONG_PARTIAL_SCALE] applies. */
 private const val LONG_LENGTH_RATIO = 8.0
 
-/** The characters that Python treats as whitespace when RapidFuzz splits words. */
-private val whitespace = Regex("[\\t-\\r\\u001C-\\u001F\\u0085\\p{Z}]+")
-
-/** Orders words by code points like Python; the natural order of the JVM compares UTF-16 units. */
-private val byCodePoint =
-    Comparator<String> { first, second ->
-        val a = first.toCodePoints()
-        val b = second.toCodePoints()
-        val difference = a.indices.firstOrNull { it < b.size && a[it] != b[it] }
-        if (difference == null) a.size - b.size else a[difference] - b[difference]
-    }
-
 /**
  * Turns an edit distance into a score, so that strings of different length stay comparable.
  *
@@ -47,34 +36,6 @@ internal fun normalizedScore(
     lengthSum: Int,
 ): Double = if (lengthSum == 0) PERFECT else PERFECT - PERFECT * distance / lengthSum
 
-/**
- * Converts to code points, because a character outside the basic plane must count once.
- *
- * @return code points of the string
- */
-private fun String.toCodePoints(): IntArray = codePoints().toArray()
-
-/**
- * Length as users perceive it for scoring, see [toCodePoints].
- *
- * @return number of code points
- */
-private fun String.codePointLength(): Int = codePointCount(0, length)
-
-/**
- * Splits into words for the token based scores.
- *
- * @return words without empty entries
- */
-private fun String.tokens(): List<String> = split(whitespace).filter { it.isNotEmpty() }
-
-/**
- * Joins words in a canonical order, so that the original order stops mattering.
- *
- * @return words sorted and separated by single spaces
- */
-private fun Collection<String>.sortedText(): String = sortedWith(byCodePoint).joinToString(" ")
-
 /** The scoring functions on already preprocessed strings, with the precision of the original. */
 internal object Scores {
     /**
@@ -82,12 +43,22 @@ internal object Scores {
      *
      * @param first first string
      * @param second second string
-     * @return score from 0.0 to 100.0
+     * @param scoreCutoff lowest score that matters; pairs whose lengths rule it out are not compared
+     * @return score from 0.0 to 100.0, or 0.0 if the lengths already rule out [scoreCutoff]
      */
     fun ratio(
         first: String,
         second: String,
-    ): Double = LcsPattern(first.toCodePoints()).similarity(second.toCodePoints())
+        scoreCutoff: Double = 0.0,
+    ): Double {
+        if (scoreCutoff > 0.0) {
+            // The distance is at least the difference of the lengths, which limits the score.
+            val a = first.codePointLength()
+            val b = second.codePointLength()
+            if (normalizedScore(abs(a - b), a + b) < scoreCutoff) return 0.0
+        }
+        return ratio(Prepared(first), Prepared(second))
+    }
 
     /**
      * Finds the best match of the shorter string inside the longer one.
@@ -99,15 +70,7 @@ internal object Scores {
     fun partialRatio(
         first: String,
         second: String,
-    ): Double {
-        val a = first.toCodePoints()
-        val b = second.toCodePoints()
-        if (a.isEmpty() && b.isEmpty()) return PERFECT
-        val (shorter, longer) = if (a.size <= b.size) a to b else b to a
-        val score = bestWindow(shorter, longer)
-        // With equal lengths either side can act as the window, and the results may differ.
-        return if (score < PERFECT && a.size == b.size) max(score, bestWindow(longer, shorter)) else score
-    }
+    ): Double = partialRatio(Prepared(first), Prepared(second))
 
     /**
      * Compares after sorting the words.
@@ -119,7 +82,7 @@ internal object Scores {
     fun tokenSortRatio(
         first: String,
         second: String,
-    ): Double = ratio(first.tokens().sortedText(), second.tokens().sortedText())
+    ): Double = tokenSortRatio(Prepared(first), Prepared(second))
 
     /**
      * The better of the set and the sort comparison.
@@ -131,7 +94,7 @@ internal object Scores {
     fun tokenRatio(
         first: String,
         second: String,
-    ): Double = max(tokenSetRatio(first, second), tokenSortRatio(first, second))
+    ): Double = tokenRatio(Prepared(first), Prepared(second))
 
     /**
      * Compares as a whole, but treats empty input as a mismatch.
@@ -155,7 +118,7 @@ internal object Scores {
     fun partialTokenSortRatio(
         first: String,
         second: String,
-    ): Double = partialRatio(first.tokens().sortedText(), second.tokens().sortedText())
+    ): Double = partialRatio(Prepared(first).sorted, Prepared(second).sorted)
 
     /**
      * Compares the shared words with the words unique to each side.
@@ -167,30 +130,7 @@ internal object Scores {
     fun tokenSetRatio(
         first: String,
         second: String,
-    ): Double {
-        val a = first.tokens().toSet()
-        val b = second.tokens().toSet()
-        if (a.isEmpty() || b.isEmpty()) return 0.0
-        val shared = a intersect b
-        val onlyA = a - b
-        val onlyB = b - a
-        if (shared.isNotEmpty() && (onlyA.isEmpty() || onlyB.isEmpty())) return PERFECT
-
-        val restA = onlyA.sortedText()
-        val restB = onlyB.sortedText()
-        val sharedLength = shared.sortedText().codePointLength()
-        val separator = if (sharedLength == 0) 0 else 1
-        val fullA = sharedLength + separator + restA.codePointLength()
-        val fullB = sharedLength + separator + restB.codePointLength()
-        val common = LcsPattern(restA.toCodePoints()).lcsLength(restB.toCodePoints())
-        val distance = restA.codePointLength() + restB.codePointLength() - 2 * common
-        val rests = normalizedScore(distance, fullA + fullB)
-        if (sharedLength == 0) return rests
-
-        val sharedToA = normalizedScore(fullA - sharedLength, sharedLength + fullA)
-        val sharedToB = normalizedScore(fullB - sharedLength, sharedLength + fullB)
-        return maxOf(rests, sharedToA, sharedToB)
-    }
+    ): Double = tokenSetRatio(Prepared(first), Prepared(second))
 
     /**
      * Partial comparison of the words unique to each side.
@@ -203,15 +143,16 @@ internal object Scores {
         first: String,
         second: String,
     ): Double {
-        val a = first.tokens().toSet()
-        val b = second.tokens().toSet()
+        val a = Prepared(first).wordSet
+        val b = Prepared(second).wordSet
         if (a.isEmpty() || b.isEmpty()) return 0.0
         if ((a intersect b).isNotEmpty()) return PERFECT
-        return partialRatio((a - b).sortedText(), (b - a).sortedText())
+        return partialRatio(Prepared((a - b).sortedText()), Prepared((b - a).sortedText()))
     }
 
     /**
-     * Weighted combination for callers who do not know which score fits their data.
+     * Weighted combination for callers who do not know which score fits their data. Both strings are prepared
+     * once and shared by all parts.
      *
      * @param first first string
      * @param second second string
@@ -221,21 +162,21 @@ internal object Scores {
         first: String,
         second: String,
     ): Double {
-        val lengthA = first.codePointLength()
-        val lengthB = second.codePointLength()
-        if (lengthA == 0 || lengthB == 0) return 0.0
-        val lengthRatio = max(lengthA, lengthB).toDouble() / min(lengthA, lengthB)
-        val whole = ratio(first, second)
+        val a = Prepared(first)
+        val b = Prepared(second)
+        if (a.length == 0 || b.length == 0) return 0.0
+        val lengthRatio = max(a.length, b.length).toDouble() / min(a.length, b.length)
+        val whole = ratio(a, b)
         if (lengthRatio < PARTIAL_LENGTH_RATIO) {
-            return max(whole, tokenRatio(first, second) * TOKEN_SCALE)
+            return max(whole, tokenRatio(a, b) * TOKEN_SCALE)
         }
         val scale = if (lengthRatio <= LONG_LENGTH_RATIO) PARTIAL_SCALE else LONG_PARTIAL_SCALE
-        val partial = max(whole, partialRatio(first, second) * scale)
-        return max(partial, partialTokenRatio(first, second) * TOKEN_SCALE * scale)
+        val partial = max(whole, partialRatio(a, b) * scale)
+        return max(partial, partialTokenRatio(a, b) * TOKEN_SCALE * scale)
     }
 
     /**
-     * Best of the partial token comparisons, also used by [weightedRatio].
+     * Best of the partial token comparisons.
      *
      * @param first first string
      * @param second second string
@@ -244,42 +185,168 @@ internal object Scores {
     fun partialTokenRatio(
         first: String,
         second: String,
+    ): Double = partialTokenRatio(Prepared(first), Prepared(second))
+
+    /**
+     * [ratio] of prepared strings.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    private fun ratio(
+        first: Prepared,
+        second: Prepared,
+    ): Double = first.pattern.similarity(second.codePoints)
+
+    /**
+     * [partialRatio] of prepared strings.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    private fun partialRatio(
+        first: Prepared,
+        second: Prepared,
     ): Double {
-        val wordsA = first.tokens()
-        val wordsB = second.tokens()
-        val a = wordsA.toSet()
-        val b = wordsB.toSet()
+        if (first.length == 0 && second.length == 0) return PERFECT
+        val shorter = if (first.length <= second.length) first else second
+        val longer = if (shorter === first) second else first
+        val score = bestWindow(shorter, longer.codePoints)
+        // With equal lengths either side can act as the window, and the results may differ.
+        return if (score < PERFECT && first.length == second.length) {
+            max(score, bestWindow(longer, shorter.codePoints))
+        } else {
+            score
+        }
+    }
+
+    /**
+     * [tokenSortRatio] of prepared strings.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    private fun tokenSortRatio(
+        first: Prepared,
+        second: Prepared,
+    ): Double = ratio(first.sorted, second.sorted)
+
+    /**
+     * [tokenRatio] of prepared strings.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    private fun tokenRatio(
+        first: Prepared,
+        second: Prepared,
+    ): Double = max(tokenSetRatio(first, second), tokenSortRatio(first, second))
+
+    /**
+     * [tokenSetRatio] of prepared strings.
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0; 0.0 if either side has no words
+     */
+    private fun tokenSetRatio(
+        first: Prepared,
+        second: Prepared,
+    ): Double {
+        val a = first.wordSet
+        val b = second.wordSet
+        if (a.isEmpty() || b.isEmpty()) return 0.0
+        val shared = a intersect b
+        // Without shared words the rests are the whole word sets, which are already prepared.
+        if (shared.isEmpty()) return ratio(first.sortedUnique, second.sortedUnique)
+        val onlyA = a - b
+        val onlyB = b - a
+        if (onlyA.isEmpty() || onlyB.isEmpty()) return PERFECT
+
+        val restA = Prepared(onlyA.sortedText())
+        val restB = Prepared(onlyB.sortedText())
+        val sharedLength = shared.sortedText().codePointLength()
+        // Both sides are the shared words, a space and their rest.
+        val fullA = sharedLength + 1 + restA.length
+        val fullB = sharedLength + 1 + restB.length
+        val distance = restA.length + restB.length - 2 * restA.pattern.lcsLength(restB.codePoints)
+        return maxOf(
+            normalizedScore(distance, fullA + fullB),
+            normalizedScore(fullA - sharedLength, sharedLength + fullA),
+            normalizedScore(fullB - sharedLength, sharedLength + fullB),
+        )
+    }
+
+    /**
+     * [partialTokenRatio] of prepared strings, also used by [weightedRatio].
+     *
+     * @param first first string
+     * @param second second string
+     * @return score from 0.0 to 100.0
+     */
+    private fun partialTokenRatio(
+        first: Prepared,
+        second: Prepared,
+    ): Double {
+        val a = first.wordSet
+        val b = second.wordSet
         if ((a intersect b).isNotEmpty()) return PERFECT
-        val sorted = partialRatio(wordsA.sortedText(), wordsB.sortedText())
+        val sorted = partialRatio(first.sorted, second.sorted)
         // Without repeated words the second comparison would be identical.
-        if (wordsA.size == a.size && wordsB.size == b.size) return sorted
-        return max(sorted, partialRatio(a.sortedText(), b.sortedText()))
+        if (first.words.size == a.size && second.words.size == b.size) return sorted
+        return max(sorted, partialRatio(first.sortedUnique, second.sortedUnique))
     }
 
     /**
      * Slides the shorter string over the longer one, including windows that overlap either end.
      *
-     * @param shorter code points of the string used as pattern
+     * @param shorter string used as pattern
      * @param longer code points of the string that is searched
      * @return best window score from 0.0 to 100.0
      */
     private fun bestWindow(
-        shorter: IntArray,
+        shorter: Prepared,
         longer: IntArray,
     ): Double {
-        if (shorter.isEmpty()) return 0.0
-        val pattern = LcsPattern(shorter)
-        val lastFullStart = longer.size - shorter.size
-        val leading = (1 until shorter.size).asSequence().map { Triple(0, it, it - 1) }
-        val full = (0 until lastFullStart).asSequence().map { Triple(it, it + shorter.size, it + shorter.size - 1) }
-        val trailing = (lastFullStart until longer.size).asSequence().map { Triple(it, longer.size, it) }
+        val size = shorter.length
+        if (size == 0) return 0.0
+        val pattern = shorter.pattern
+        val lastFullStart = longer.size - size
         var best = 0.0
-        for ((from, to, edge) in leading + full + trailing) {
+
+        /**
+         * Rates one window of [longer] and keeps the best score.
+         *
+         * @param from first index of the window, inclusive
+         * @param to last index of the window, exclusive
+         * @param edge index of the outer character that the window adds compared with its neighbour
+         * @return whether the best possible score is reached
+         */
+        fun rate(
+            from: Int,
+            to: Int,
+            edge: Int,
+        ): Boolean {
             // A window whose outer character does not occur cannot beat its neighbour.
-            if (longer[edge] !in pattern) continue
+            if (longer[edge] !in pattern) return false
             best = max(best, pattern.similarity(longer, from, to))
-            if (best >= PERFECT) break
+            return best >= PERFECT
         }
+
+        for (end in 1 until size) if (rate(0, end, end - 1)) return best
+        for (start in 0 until lastFullStart) if (rate(start, start + size, start + size - 1)) return best
+        for (start in lastFullStart until longer.size) if (rate(start, longer.size, start)) return best
         return best
     }
 }
+
+/**
+ * Length as users perceive it for scoring, without building the code points.
+ *
+ * @return number of code points
+ */
+private fun String.codePointLength(): Int = codePointCount(0, length)
