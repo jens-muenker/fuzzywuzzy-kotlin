@@ -42,6 +42,21 @@ class ProcessTest {
         assertEquals(listOf(0.0, 40.0), cutoffs)
     }
 
+    /** Once the limit is reached, only better matches count, which the scorer is told. */
+    @Test
+    fun extractRaisesTheCutoffAtTheLimit() {
+        val cutoffs = mutableListOf<Double>()
+        val recording: Scorer = { _, choice, cutoff ->
+            cutoffs += cutoff
+            choice.toDouble()
+        }
+
+        val matches = Process.extract("q", listOf("40", "70", "50", "90", "10"), scorer = recording, limit = 2)
+
+        assertEquals(listOf("90", "70"), matches.map { it.choice })
+        assertEquals(listOf(0.0, 0.0, 40.0, 50.0, 70.0), cutoffs)
+    }
+
     /** Lazy iteration must not rate elements nobody asked for. */
     @Test
     fun extractIterIsLazy() {

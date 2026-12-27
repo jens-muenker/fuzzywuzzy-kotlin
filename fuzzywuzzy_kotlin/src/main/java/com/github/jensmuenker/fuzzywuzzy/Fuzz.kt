@@ -166,7 +166,7 @@ object Fuzz {
         s2: String,
         scoreCutoff: Double = 0.0,
         processor: ((String) -> String)? = null,
-    ): Double = score(s1, s2, scoreCutoff, processor, Scores::weightedRatio)
+    ): Double = score(s1, s2, scoreCutoff, processor) { a, b -> Scores.weightedRatio(a, b, scoreCutoff) }
 
     /**
      * Like [ratio], but an empty string never matches (`QRatio`).

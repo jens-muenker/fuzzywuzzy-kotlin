@@ -145,11 +145,7 @@ object Process {
         processor: (String) -> String = { it },
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<String, Int>> =
-        top(
-            matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff),
-            limit,
-        )
+    ): List<Match<String, Int>> = ranked(processor(query), choices.indexed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -172,7 +168,7 @@ object Process {
         processor: (String) -> String = { it },
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<String, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<String, K>> = ranked(processor(query), choices.keyed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -195,7 +191,7 @@ object Process {
         processor: (T) -> String,
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<T, Int>> = top(matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<T, Int>> = ranked(processor(query), choices.indexed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -219,7 +215,7 @@ object Process {
         processor: (T) -> String,
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<T, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<T, K>> = ranked(processor(query), choices.keyed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Rates the elements lazily, so that large inputs need no intermediate list.
@@ -372,26 +368,42 @@ object Process {
     }
 
     /**
-     * Orders by score and shortens the result.
+     * Returns the best matches in result order. Only `limit` of them are held, and once that many are found
+     * the cutoff handed to the scorer rises to the worst of them, so that it can give up on the rest early.
      *
-     * @param matches matches in input order
+     * @param query prepared query
+     * @param entries pairs of key and element
+     * @param scorer rating of each pair
+     * @param toText returns the string to compare for an element
      * @param limit highest number of results, `null` for all
+     * @param scoreCutoff lowest score that is kept
      * @return matches, best first
      */
-    private fun <K, T> top(
-        matches: Sequence<Match<T, K>>,
+    private fun <K, T> ranked(
+        query: String,
+        entries: Sequence<Pair<K, T>>,
+        scorer: Scorer,
+        toText: (T) -> String,
         limit: Int?,
+        scoreCutoff: Double,
     ): List<Match<T, K>> {
-        if (limit == null) return matches.toList().sortedByDescending { it.score }
+        if (limit == null) {
+            return matches(query, entries, scorer, toText, scoreCutoff).toList().sortedByDescending { it.score }
+        }
         if (limit <= 0) return emptyList()
-        // Only the best `limit` matches are held; the head is the one that the next better match replaces.
+        // The head is the match that the next better one replaces.
         val kept = PriorityQueue(minOf(limit, INITIAL_CAPACITY), worstFirst<T, K>())
-        matches.forEachIndexed { position, match ->
-            if (kept.size < limit) {
-                kept.add(Ranked(position, match))
-            } else if (match.score.compareTo(kept.element().match.score) > 0) {
-                kept.remove()
-                kept.add(Ranked(position, match))
+        var needed = scoreCutoff
+        entries.forEachIndexed { position, (key, item) ->
+            val score = scorer(query, toText(item), needed)
+            if (score >= scoreCutoff) {
+                if (kept.size < limit) {
+                    kept.add(Ranked(position, Match(item, score, key)))
+                } else if (score.compareTo(kept.element().match.score) > 0) {
+                    kept.remove()
+                    kept.add(Ranked(position, Match(item, score, key)))
+                }
+                if (kept.size == limit) needed = maxOf(scoreCutoff, kept.element().match.score)
             }
         }
         return List(kept.size) { kept.remove().match }.asReversed()
