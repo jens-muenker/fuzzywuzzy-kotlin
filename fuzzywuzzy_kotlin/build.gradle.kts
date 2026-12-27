@@ -75,8 +75,6 @@ tasks.withType<Jar>().matching { it.name.startsWith("source") }.configureEach {
 
 dependencies {
     testImplementation(libs.junit)
-    testImplementation(libs.mockito.core)
-    testImplementation(libs.mockito.kotlin)
 }
 
 publishing {
