@@ -15,8 +15,8 @@ is a Kotlin port of `fuzz`, `process` and `utils.default_process` from
 
 ## Requirements
 
-* Android with `minSdk` 24 or higher.
-* A build setup that can read Java 21 class files.
+* Android with `minSdk` 24 and `compileSdk` 24 or higher.
+* A build setup that can read Java 21 class files and Kotlin 2.4 metadata.
 
 ## Installation
 

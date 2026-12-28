@@ -19,13 +19,22 @@ android {
         versionName = "4.0.0" // x-release-please-version
     }
 
+    androidResources {
+        // The demo only has English texts; without a filter every translation of its libraries is packaged.
+        localeFilters += "en"
+    }
     buildTypes {
         release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            // Built in CI, so that a library change that breaks an optimized consumer build is noticed.
+            optimization {
+                enable = true
+            }
+        }
+    }
+    packaging {
+        resources {
+            // Read by kotlin-reflect, debuggers and IDE tooling only. License files stay.
+            excludes += setOf("DebugProbesKt.bin", "kotlin/**", "kotlin-tooling-metadata.json", "META-INF/*.version")
         }
     }
     compileOptions {
@@ -42,7 +51,6 @@ android {
 
 dependencies {
     implementation(project(":fuzzywuzzy_kotlin"))
-    implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

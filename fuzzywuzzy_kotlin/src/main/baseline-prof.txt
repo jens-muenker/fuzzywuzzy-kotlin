@@ -1,0 +1,4 @@
+HPLcom/github/jensmuenker/fuzzywuzzy/*->**(**)**
+HPLcom/github/jensmuenker/fuzzywuzzy/internal/*->**(**)**
+Lcom/github/jensmuenker/fuzzywuzzy/*;
+Lcom/github/jensmuenker/fuzzywuzzy/internal/*;
