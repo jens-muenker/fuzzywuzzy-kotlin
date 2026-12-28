@@ -2,11 +2,42 @@
 // Ported from RapidFuzz (process_py.py), Copyright (C) 2022 Max Bachmann, see NOTICE.
 package com.github.jensmuenker.fuzzywuzzy
 
+import java.util.PriorityQueue
+
 /** Number of results of [Process.extract] unless the caller asks for another one. */
 private const val DEFAULT_LIMIT = 5
 
 /** Highest possible score; no later element can beat it. */
 private const val OPTIMAL_SCORE = 100.0
+
+/** Size the collection of kept matches starts with, so that a huge limit does not reserve memory up front. */
+private const val INITIAL_CAPACITY = 64
+
+/**
+ * A kept match together with its place in the input, which decides between equal scores.
+ *
+ * @param T type of the searched elements
+ * @param K type of the keys
+ * @property position number of the match in input order
+ * @property match rated element
+ */
+private class Ranked<T, K>(
+    val position: Int,
+    val match: Match<T, K>,
+)
+
+/**
+ * The reverse of the result order: lowest score first and, among equal scores, the latest element first.
+ *
+ * @param T type of the searched elements
+ * @param K type of the keys
+ * @return comparator for the kept matches
+ */
+private fun <T, K> worstFirst(): Comparator<Ranked<T, K>> =
+    Comparator { first, second ->
+        val byScore = first.match.score.compareTo(second.match.score)
+        if (byScore != 0) byScore else second.position.compareTo(first.position)
+    }
 
 /** Searches collections and maps; the counterpart of `rapidfuzz.process`. */
 object Process {
@@ -114,11 +145,7 @@ object Process {
         processor: (String) -> String = { it },
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<String, Int>> =
-        top(
-            matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff),
-            limit,
-        )
+    ): List<Match<String, Int>> = ranked(processor(query), choices.indexed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -141,7 +168,7 @@ object Process {
         processor: (String) -> String = { it },
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<String, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<String, K>> = ranked(processor(query), choices.keyed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -164,7 +191,7 @@ object Process {
         processor: (T) -> String,
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<T, Int>> = top(matches(processor(query), choices.indexed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<T, Int>> = ranked(processor(query), choices.indexed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Returns the best matches.
@@ -188,7 +215,7 @@ object Process {
         processor: (T) -> String,
         limit: Int? = DEFAULT_LIMIT,
         scoreCutoff: Double = 0.0,
-    ): List<Match<T, K>> = top(matches(processor(query), choices.keyed(), scorer, processor, scoreCutoff), limit)
+    ): List<Match<T, K>> = ranked(processor(query), choices.keyed(), scorer, processor, limit, scoreCutoff)
 
     /**
      * Rates the elements lazily, so that large inputs need no intermediate list.
@@ -341,17 +368,44 @@ object Process {
     }
 
     /**
-     * Orders by score and shortens the result.
+     * Returns the best matches in result order. Only `limit` of them are held, and once that many are found
+     * the cutoff handed to the scorer rises to the worst of them, so that it can give up on the rest early.
      *
-     * @param matches matches in input order
+     * @param query prepared query
+     * @param entries pairs of key and element
+     * @param scorer rating of each pair
+     * @param toText returns the string to compare for an element
      * @param limit highest number of results, `null` for all
+     * @param scoreCutoff lowest score that is kept
      * @return matches, best first
      */
-    private fun <K, T> top(
-        matches: Sequence<Match<T, K>>,
+    private fun <K, T> ranked(
+        query: String,
+        entries: Sequence<Pair<K, T>>,
+        scorer: Scorer,
+        toText: (T) -> String,
         limit: Int?,
+        scoreCutoff: Double,
     ): List<Match<T, K>> {
-        val sorted = matches.toList().sortedByDescending { it.score }
-        return if (limit == null) sorted else sorted.take(limit.coerceAtLeast(0))
+        if (limit == null) {
+            return matches(query, entries, scorer, toText, scoreCutoff).toList().sortedByDescending { it.score }
+        }
+        if (limit <= 0) return emptyList()
+        // The head is the match that the next better one replaces.
+        val kept = PriorityQueue(minOf(limit, INITIAL_CAPACITY), worstFirst<T, K>())
+        var needed = scoreCutoff
+        entries.forEachIndexed { position, (key, item) ->
+            val score = scorer(query, toText(item), needed)
+            if (score >= scoreCutoff) {
+                if (kept.size < limit) {
+                    kept.add(Ranked(position, Match(item, score, key)))
+                } else if (score.compareTo(kept.element().match.score) > 0) {
+                    kept.remove()
+                    kept.add(Ranked(position, Match(item, score, key)))
+                }
+                if (kept.size == limit) needed = maxOf(scoreCutoff, kept.element().match.score)
+            }
+        }
+        return List(kept.size) { kept.remove().match }.asReversed()
     }
 }

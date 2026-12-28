@@ -23,7 +23,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       # WHY a single invocation: Gradle compiles what lint, build and tests need together and starts only once.
       - name: ktlint, build, unit tests and coverage gate
-        run: ./gradlew ktlintCheck :app:assembleDebug :fuzzywuzzy_kotlin:assembleRelease test koverVerify koverXmlReport
+        run: ./gradlew ktlintCheck :app:assembleDebug :app:assembleRelease :fuzzywuzzy_kotlin:assembleRelease test koverVerify koverXmlReport
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v7

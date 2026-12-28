@@ -22,7 +22,7 @@ object Fuzz {
         s2: String,
         scoreCutoff: Double = 0.0,
         processor: ((String) -> String)? = null,
-    ): Double = score(s1, s2, scoreCutoff, processor, Scores::ratio)
+    ): Double = score(s1, s2, scoreCutoff, processor) { a, b -> Scores.ratio(a, b, scoreCutoff) }
 
     /**
      * Finds the best match of the shorter string inside the longer one.
@@ -166,7 +166,7 @@ object Fuzz {
         s2: String,
         scoreCutoff: Double = 0.0,
         processor: ((String) -> String)? = null,
-    ): Double = score(s1, s2, scoreCutoff, processor, Scores::weightedRatio)
+    ): Double = score(s1, s2, scoreCutoff, processor) { a, b -> Scores.weightedRatio(a, b, scoreCutoff) }
 
     /**
      * Like [ratio], but an empty string never matches (`QRatio`).

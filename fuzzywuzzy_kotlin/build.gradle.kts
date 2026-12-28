@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kover)
@@ -16,16 +18,9 @@ android {
 
     defaultConfig {
         minSdk = 24
-        consumerProguardFiles("consumer-rules.pro")
-    }
-
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+        // Without this, consumers would have to compile against the SDK used here although no Android API is used.
+        aarMetadata {
+            minCompileSdk = 24
         }
     }
     compileOptions {
@@ -36,6 +31,18 @@ android {
         singleVariant("release") {
             withSourcesJar()
         }
+    }
+}
+
+val libraryKotlin = libs.versions.kotlinLibrary.get()
+
+kotlin {
+    coreLibrariesVersion = libraryKotlin
+    compilerOptions {
+        // Language and API version are the release without its patch number.
+        val release = KotlinVersion.fromVersion(libraryKotlin.substringBeforeLast('.'))
+        languageVersion.set(release)
+        apiVersion.set(release)
     }
 }
 
@@ -75,8 +82,6 @@ tasks.withType<Jar>().matching { it.name.startsWith("source") }.configureEach {
 
 dependencies {
     testImplementation(libs.junit)
-    testImplementation(libs.mockito.core)
-    testImplementation(libs.mockito.kotlin)
 }
 
 publishing {
