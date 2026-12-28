@@ -1,5 +1,26 @@
 # Changelog
 
+## [4.1.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/4.0.0...4.1.0) (2026-12-28)
+
+
+### Features
+
+* require only compileSdk 24 and ship a baseline profile ([55edc01](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/55edc01f5a2ea07d94da32f1179a76a1b74f7118)), refs [#45](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/45)
+
+
+### Bug Fixes
+
+* **deps:** update dependency androidx.activity:activity-compose to v1.13.1 ([#41](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/41)) ([860090f](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/860090fcb7382aa02e1c6b2a4fa827e76b081735))
+* **deps:** update dependency androidx.compose:compose-bom to v2026.12.00 ([#36](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/36)) ([c34b259](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/c34b25990930b5642b8eaf41e24957e1d0b6d86c))
+* **deps:** update dependency androidx.core:core-ktx to v1.20.0 ([#40](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/40)) ([1816d19](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/1816d199651a1a13dc92bdd246d97dd5ab3dd9bf))
+* status bar icons are unreadable in the demo app ([67773a6](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/67773a6f77eed66efb5a93a418ffeb8910ac7137)), refs [#47](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/47)
+
+
+### Performance Improvements
+
+* apply the score cutoff inside wRatio ([6d01a66](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/6d01a66eafdfe4ee867b5f139b6bb3f6f87cb6db)), refs [#44](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/44)
+* reduce allocations while scoring ([f49634e](https://github.com/jens-muenker/fuzzywuzzy-kotlin/commit/f49634ec81a782825f3b606b1424f79095064e97)), refs [#43](https://github.com/jens-muenker/fuzzywuzzy-kotlin/issues/43)
+
 ## [4.0.0](https://github.com/jens-muenker/fuzzywuzzy-kotlin/compare/3.0.1...4.0.0) (2026-12-05)
 
 
