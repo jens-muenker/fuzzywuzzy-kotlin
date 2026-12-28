@@ -46,7 +46,8 @@ Process.extractIter("berlin", cities, processor = process).map { it.score.toInt(
 ## Choosing the scorer
 
 Pass a function of `Fuzz`, or your own lambda. Its third argument is the lowest score that still
-matters.
+matters. It can rise during a search: `extractOne` raises it to the best score found so far, and
+`extract` to the worst kept score once it holds `limit` matches.
 
 ```kotlin
 Process.extractOne("berlin", cities, scorer = Fuzz::ratio, processor = process)?.choice // Berlin
